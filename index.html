@@ -12,26 +12,29 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="우리 달력">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23FBE4DA'/%3E%3Crect x='34' y='44' width='112' height='100' rx='24' fill='%23FFFDFA'/%3E%3Cpath d='M34 68c0-13.3 10.7-24 24-24h64c13.3 0 24 10.7 24 24v6H34z' fill='%23E4716B'/%3E%3Ccircle cx='63' cy='62' r='4.5' fill='%23FFF7F2'/%3E%3Ccircle cx='117' cy='62' r='4.5' fill='%23FFF7F2'/%3E%3Cpath d='M90 126s-25-15.6-31.3-30.3C54 82.8 61 72 72 72c6.7 0 11.3 3.7 14.3 8l3.7 5.3 3.7-5.3C96.7 75.7 101.3 72 108 72c11 0 18 10.8 13.3 23.7C115 110.4 90 126 90 126z' fill='%23E4716B'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">>
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%EC%8A%B9%EC%97%B0%20%EB%AF%B8%EB%8B%88%EB%AF%B8%EB%8B%88%20%EC%9A%B0%EB%A6%AC%20%EB%8B%AC%EB%A0%A5%22%2C%22short_name%22%3A%22%EC%9A%B0%EB%A6%AC%20%EB%8B%AC%EB%A0%A5%22%2C%22display%22%3A%22standalone%22%2C%22start_url%22%3A%22.%22%2C%22background_color%22%3A%22%23FBF6F0%22%2C%22theme_color%22%3A%22%23FBF6F0%22%7D">
 <style>
   :root{
-    --ivory:#FBF6F0;
-    --paper:#FFFCF9;
-    --ink:#37302C;
+    --ivory:#FFF8F3;
+    --paper:#FFFCFA;
+    --ink:#3A302B;
     --ink-soft:#6E625B;
-    --muted:#A2958C;
-    --rose:#D9695F;
-    --rose-deep:#C0554B;
-    --coral:#EE8B7E;
-    --line:#F0E3D8;
+    --muted:#A6958A;
+    --rose:#E07066;
+    --rose-deep:#C4574E;
+    --coral:#F0937F;
+    --blush:#FFEFE8;
+    --peach:#FFE1D2;
+    --cream:#FFFBF6;
+    --line:#F2E3D8;
     --gold:#D9A441;
     --sage:#7FA98A;
     --sky:#6E9FC9;
     --lav:#A38BC6;
-    --shadow:0 8px 22px rgba(158,120,98,.10);
-    --shadow-soft:0 3px 12px rgba(158,120,98,.07);
-    --r:20px;
+    --shadow:0 10px 26px rgba(176,124,100,.11);
+    --shadow-soft:0 4px 14px rgba(176,124,100,.075);
+    --r:22px;
     --app-w:460px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -39,7 +42,7 @@
   html{-webkit-text-size-adjust:100%}
   body{
     font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',system-ui,sans-serif;
-    background:#EFE3D8;
+    background:linear-gradient(180deg,#F7E8DD 0%,#EFDDD0 100%) fixed;
     color:var(--ink);
     -webkit-font-smoothing:antialiased;
     letter-spacing:-0.01em;
@@ -61,17 +64,19 @@
   /* ── hero ─────────────────────────────── */
   .hero{
     position:relative;
-    padding:calc(env(safe-area-inset-top) + 18px) 22px 46px;
+    padding:calc(env(safe-area-inset-top) + 16px) 22px 44px;
     background:
-      radial-gradient(120% 90% at 100% 0%, #FFEFE4 0%, rgba(255,239,228,0) 60%),
-      radial-gradient(90% 80% at 0% 10%, #FDECE6 0%, rgba(253,236,230,0) 65%),
-      linear-gradient(165deg,#FFF7F0 0%,#FDEDE6 62%,#FBE5DE 100%);
-    border-radius:0 0 30px 30px;
+      radial-gradient(110% 80% at 88% -10%, #FFE9DC 0%, rgba(255,233,220,0) 62%),
+      radial-gradient(95% 75% at 8% 4%, #FFEFE9 0%, rgba(255,239,233,0) 66%),
+      linear-gradient(168deg,#FFF9F4 0%,#FFF0E9 48%,#FDE4DB 100%);
+    border-radius:0 0 34px 34px;
     overflow:hidden;
+    box-shadow:0 12px 26px rgba(196,140,114,.10);
   }
-  .hero-deco{position:absolute;border-radius:50%;filter:blur(26px);pointer-events:none}
-  .hero-deco.a{width:180px;height:180px;background:rgba(238,139,126,.22);top:-60px;right:-40px}
-  .hero-deco.b{width:150px;height:150px;background:rgba(217,164,65,.14);bottom:-70px;left:-50px}
+  .hero-deco{position:absolute;border-radius:50%;filter:blur(28px);pointer-events:none}
+  .hero-deco.a{width:190px;height:190px;background:rgba(240,147,127,.22);top:-70px;right:-50px}
+  .hero-deco.b{width:170px;height:170px;background:rgba(255,214,190,.22);bottom:-90px;left:-64px;filter:blur(44px)}
+  .hero-deco.c{width:120px;height:120px;background:rgba(255,255,255,.55);top:38%;left:50%;transform:translateX(-50%)}
   .hero-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px}
   .brand{font-size:10px;font-weight:700;letter-spacing:.28em;color:#B08A78;text-transform:uppercase}
   .brand-heart{color:var(--rose);letter-spacing:0;font-size:11px}
@@ -82,37 +87,82 @@
     background:rgba(255,255,255,.66);border:1px solid rgba(217,105,95,.16);
     padding:6px 11px;border-radius:999px;backdrop-filter:blur(6px);
   }
-  .couple{
-    position:relative;margin-top:14px;
-    font-size:25px;font-weight:800;letter-spacing:-0.035em;
-    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  /* 커플 얼굴 사진 */
+  .faces{position:relative;display:flex;align-items:flex-start;justify-content:center;gap:0;margin-top:16px}
+  .face-wrap{display:flex;flex-direction:column;align-items:center;gap:7px;width:82px;min-width:0}
+  .face{
+    position:relative;width:66px;height:66px;border-radius:50%;padding:0;
+    background:linear-gradient(150deg,#FFF6F0 0%,#FBE2D7 100%);
+    border:3px solid #fff;overflow:hidden;flex:none;
+    display:grid;place-items:center;
+    box-shadow:0 8px 18px rgba(196,130,108,.20),0 0 0 1px rgba(224,112,102,.10);
+    transition:transform .18s ease,box-shadow .18s ease;
   }
-  .couple .heart{width:19px;height:19px;fill:var(--rose);flex:none;margin-top:2px;filter:drop-shadow(0 2px 4px rgba(217,105,95,.35))}
-  .couple .nm{white-space:nowrap}
-  .dday-line{position:relative;display:flex;align-items:baseline;gap:9px;margin-top:6px;flex-wrap:wrap}
+  .face:active{transform:scale(.94)}
+  .face img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+  .face .initial{font-size:24px;font-weight:800;color:#CB8375;letter-spacing:-0.04em;line-height:1;padding-bottom:1px}
+  .face .plus{
+    position:absolute;right:0;bottom:0;width:21px;height:21px;border-radius:50%;
+    background:#fff;color:var(--rose);display:grid;place-items:center;
+    font-size:14px;font-weight:600;line-height:1;padding-bottom:1px;
+    box-shadow:0 2px 7px rgba(186,124,104,.26);border:1px solid #FBE7DE;
+  }
+  .face-heart{
+    flex:none;width:27px;height:27px;border-radius:50%;margin:20px -3px 0;
+    display:grid;place-items:center;background:rgba(255,255,255,.82);
+    box-shadow:0 4px 12px rgba(196,130,108,.18);
+  }
+  .face-heart svg{width:14px;height:14px;fill:var(--rose);filter:drop-shadow(0 1px 2px rgba(212,100,90,.35));animation:beat 2.6s ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.16)}24%{transform:scale(1)}36%{transform:scale(1.1)}48%{transform:scale(1)}}
+  .face-name{
+    font-size:11.5px;font-weight:800;color:#8E6A5A;letter-spacing:-0.01em;
+    max-width:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;
+  }
+  .faces.has-both .face-heart{background:rgba(255,255,255,.92)}
+  .dday-line{position:relative;display:flex;align-items:baseline;justify-content:center;gap:9px;margin-top:13px;flex-wrap:wrap;text-align:center}
   .dday{font-size:36px;font-weight:800;letter-spacing:-0.045em;color:var(--rose-deep);line-height:1.05;font-variant-numeric:tabular-nums}
   .dday small{font-size:13px;font-weight:700;color:#B58170;letter-spacing:0;margin-left:2px}
   .dday-sub{font-size:12px;color:#A98575;font-weight:600}
   .anniv-card{
-    position:relative;margin-top:14px;
-    background:rgba(255,255,255,.72);
-    border:1px solid rgba(255,255,255,.9);
-    border-radius:16px;
-    padding:12px 14px;
-    backdrop-filter:blur(10px);
-    box-shadow:0 6px 18px rgba(190,140,115,.10);
+    position:relative;margin-top:15px;
+    background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,252,249,.78));
+    border:1px solid rgba(255,255,255,.95);
+    border-radius:18px;
+    padding:13px 15px 12px;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 8px 22px rgba(190,140,115,.11);
   }
   .anniv-top{display:flex;align-items:center;gap:8px;font-size:12px;color:#9C7666;font-weight:600}
-  .anniv-top .dot-gold{width:6px;height:6px;border-radius:50%;background:var(--gold);flex:none}
-  .anniv-top b{margin-left:auto;font-size:13px;color:var(--rose-deep);letter-spacing:-0.01em}
-  .anniv-bar{margin-top:9px;height:5px;border-radius:99px;background:rgba(217,105,95,.13);overflow:hidden}
-  .anniv-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F0A08F,#D9695F);transition:width .5s ease}
-  .anniv-bottom{margin-top:7px;display:flex;justify-content:space-between;font-size:11px;color:#AC8B7D;font-weight:600;font-variant-numeric:tabular-nums}
+  .anniv-top .dot-gold{width:6px;height:6px;border-radius:50%;background:var(--gold);flex:none;box-shadow:0 0 0 3px rgba(217,164,65,.14)}
+  .anniv-top b{margin-left:auto;font-size:13px;color:var(--rose-deep);letter-spacing:-0.01em;font-weight:800}
+  .anniv-bar{position:relative;margin-top:12px;height:8px;border-radius:99px;background:linear-gradient(90deg,rgba(224,112,102,.10),rgba(255,215,190,.38))}
+  .anniv-bar i{
+    position:relative;display:block;height:100%;border-radius:99px;min-width:10px;
+    background:linear-gradient(90deg,#FBC0A9 0%,#E8867A 55%,#D4645A 100%);
+    box-shadow:0 3px 9px rgba(212,100,90,.28);
+    transition:width .7s cubic-bezier(.22,.85,.24,1);
+  }
+  .anniv-bar i::after{
+    content:'♥';position:absolute;right:-7px;top:50%;transform:translateY(-50%);
+    width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
+    font-size:9px;line-height:1;color:#fff;background:radial-gradient(circle at 32% 28%,#F7A198,#D4645A);
+    border:1.5px solid #fff;box-shadow:0 2px 7px rgba(212,100,90,.35);
+  }
+  .anniv-bottom{margin-top:9px;display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#AC8B7D;font-weight:600;font-variant-numeric:tabular-nums}
+  .anniv-pct{color:#B98170;font-weight:800}
 
   /* 안쪽 탭에서는 헤더를 낮게 */
-  .hero.compact{padding-bottom:24px;border-radius:0 0 24px 24px}
+  .hero.compact{padding-bottom:22px;border-radius:0 0 26px 26px}
   .hero.compact .anniv-card{display:none}
-  .hero.compact .couple{font-size:22px;margin-top:10px}
+  .hero.compact .faces{margin-top:10px}
+  .hero.compact .face{width:46px;height:46px;border-width:2.5px}
+  .hero.compact .face .initial{font-size:17px}
+  .hero.compact .face .plus{width:16px;height:16px;font-size:11px}
+  .hero.compact .face-wrap{gap:4px;width:70px}
+  .hero.compact .face-name{font-size:10.5px}
+  .hero.compact .face-heart{width:22px;height:22px;margin-top:12px}
+  .hero.compact .face-heart svg{width:11px;height:11px}
+  .hero.compact .dday-line{margin-top:9px}
   .hero.compact .dday{font-size:26px}
   .hero.compact .dday-sub{font-size:11px}
   .hero.compact .hero-deco.a{opacity:.55}
@@ -347,10 +397,11 @@
   .wish-actions .x{color:#D8C8BD;font-size:13px;padding:0 2px;line-height:1}
 
   /* settings */
-  .set-field{margin-top:11px}
+  .set-field{margin-top:11px;min-width:0}
   .set-field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px;letter-spacing:0}
   .set-field input{
-    width:100%;font-size:16px;background:#FBF6F1;border:1px solid #EFE2D6;border-radius:12px;padding:11px 12px;outline:none;color:var(--ink);
+    width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+    font-size:16px;background:#FFF7F2;border:1px solid #F2E1D4;border-radius:13px;padding:11px 13px;outline:none;color:var(--ink);
   }
   .set-field input:focus{border-color:var(--coral);background:#fff;box-shadow:0 0 0 3px rgba(238,139,126,.13)}
   .set-row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
@@ -430,7 +481,21 @@
   .field input::placeholder,.field textarea::placeholder{color:#C5B5AA;font-size:13.5px}
   .field input:focus,.field textarea:focus{border-color:var(--coral);background:#fff;box-shadow:0 0 0 3px rgba(238,139,126,.13)}
   .field textarea{resize:none;line-height:1.5}
-  .field input[type=date],.field input[type=time]{-webkit-appearance:none;appearance:none;min-height:46px}
+  /* iOS Safari에서 date/time 입력이 카드 밖으로 삐져나오지 않도록 */
+  input[type=date],input[type=time]{
+    width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+    -webkit-appearance:none;appearance:none;
+    display:block;text-align:left;background-clip:padding-box;
+    line-height:1.3;
+  }
+  input[type=date]::-webkit-date-and-time-value,
+  input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0;min-width:0}
+  .field input[type=date],.field input[type=time]{min-height:46px}
+  .field,.set-field,.row2 > *,.set-row2 > *{min-width:0}
+  /* iOS가 입력창을 더 넓게 잡아도 카드 밖으로 나가지 않도록 한 번 더 막아둔다 */
+  .set-field,.field{overflow-x:clip}
+  .field input[type=date]:focus,.field input[type=time]:focus,
+  .set-field input[type=date]:focus{box-shadow:inset 0 0 0 2px rgba(238,139,126,.35);border-color:var(--coral)}
   .row2{display:grid;grid-template-columns:1.25fr 1fr;gap:9px}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chip{
@@ -449,6 +514,46 @@
   .budget-wrap{position:relative}
   .budget-wrap .won{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:12px;color:#B3A297;font-weight:700}
 
+  /* 우리 사진 (설정) */
+  .photo-edit{display:flex;align-items:flex-start;justify-content:center;gap:14px;margin:6px 0 4px}
+  .pe-col{display:flex;flex-direction:column;align-items:center;gap:6px;width:96px;min-width:0}
+  .pe-col .face{width:58px;height:58px;border-width:2.5px}
+  .pe-col .face .initial{font-size:21px}
+  .pe-col .face .plus{width:18px;height:18px;font-size:12px}
+  .pe-name{font-size:11.5px;font-weight:800;color:#8E6A5A;max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pe-btns{display:flex;align-items:center;gap:2px}
+  .pe-btns button{font-size:10.5px;font-weight:700;color:#A07A6A;padding:3px 5px;border-radius:7px;letter-spacing:0}
+  .pe-btns button:active{background:#FBEFE7}
+  .pe-btns .sep{width:1px;height:9px;background:#EAD8CB}
+  .photo-hint{margin:8px 0 0;font-size:10.5px;color:#B3A196;line-height:1.5;font-weight:600;text-align:center}
+
+  /* 데이트통장 초기화 */
+  .ledger-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+  .ledger-reset{
+    font-size:10.5px;font-weight:700;color:#A88C7C;padding:5px 9px;border-radius:8px;
+    background:#F9F1EA;border:1px solid #F1E2D6;letter-spacing:0;
+  }
+  .ledger-reset:active{background:#F5E9E0}
+  .ledger-empty{
+    margin-top:12px;padding:18px 14px;border-radius:16px;
+    border:1.5px dashed #F0DFD2;background:linear-gradient(180deg,#FFFBF8,#FFF7F1);
+    text-align:center;
+  }
+  .ledger-empty .le-emoji{font-size:20px;line-height:1}
+  .ledger-empty p{margin:7px 0 0;font-size:12px;color:#A8978B;font-weight:600;line-height:1.55}
+  .ledger-empty p b{color:#B98170;font-weight:800}
+
+  /* 살짝 더 사랑스러운 디테일 */
+  .card{background:linear-gradient(180deg,#FFFDFB 0%,var(--paper) 100%)}
+  .card-title::before{
+    content:'';width:5px;height:5px;border-radius:50%;background:var(--rose);
+    box-shadow:0 0 0 3px rgba(224,112,102,.12);flex:none;
+  }
+  .cal-card{margin:-28px 14px 0;border-radius:26px;box-shadow:var(--shadow)}
+  .ev{border-radius:16px}
+  .empty{background:linear-gradient(180deg,#FFFCF9,#FFF7F1)}
+  .tabbar{border-top:1px solid #F4E7DC}
+
   /* toast */
   #toast{
     position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));
@@ -461,6 +566,7 @@
     box-shadow:0 10px 26px rgba(60,40,30,.24);
   }
   #toast.on{opacity:1;transform:translate(-50%,0)}
+  .photo-file{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;border:0}
 
   @media (max-width:360px){
     .couple{font-size:22px}
@@ -478,7 +584,6 @@
 
   <header class="hero">
     <div class="hero-deco a"></div>
-    <div class="hero-deco b"></div>
     <div class="hero-top">
       <span class="brand">Our Days <span class="brand-heart">♥</span></span>
       <div class="hero-top-right">
@@ -489,7 +594,7 @@
       </div>
     </div>
 
-    <div class="couple" id="couple-line"></div>
+    <div class="faces" id="faces"></div>
     <div class="dday-line" id="dday-line"></div>
     <div class="anniv-card" id="anniv-card"></div>
   </header>
@@ -605,6 +710,7 @@
 </section>
 
 <div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="photo-file" accept="image/*" aria-hidden="true" tabindex="-1" class="photo-file">
 
 <script>
 (function(){
@@ -726,10 +832,7 @@
         { id:'s-w2', text:'군산 바다 보러 가기', memo:'주말 하루 비우기', done:false, u:base, sample:true },
         { id:'s-w3', text:'네 아이와 첫 1박 2일', memo:'봄에 도전해보기', done:false, u:base, sample:true }
       ],
-      ledger:[
-        { id:'s-l1', date:'2026-11-30', label:'12월 데이트통장', amount:300000, u:base, sample:true },
-        { id:'s-l2', date:'2026-12-01', label:'커피랑 케이크', amount:-18000, u:base, sample:true }
-      ]
+      ledger:[]
     };
   }
 
@@ -745,6 +848,25 @@
     s.wishes = Array.isArray(s.wishes) ? s.wishes : [];
     s.ledger = Array.isArray(s.ledger) ? s.ledger : [];
     s.events = s.events.filter(function(e){ return e && e.id && e.date; });
+    s.mig = (s.mig && typeof s.mig === 'object') ? s.mig : {};
+    return s;
+  }
+
+  /* 구버전 기본 샘플 통장(300,000 − 18,000 = 282,000원)은 한 번만 비운다. */
+  var OLD_LEDGER_SAMPLES = { 's-l1': 300000, 's-l2': -18000 };
+  function migrate(s){
+    s = s || {};
+    s.mig = (s.mig && typeof s.mig === 'object') ? s.mig : {};
+    s.ledger = Array.isArray(s.ledger) ? s.ledger : [];
+    if(!s.mig.ledgerCleared){
+      s.ledger = s.ledger.filter(function(l){
+        if(!l || !l.id) return false;
+        var isOld = Object.prototype.hasOwnProperty.call(OLD_LEDGER_SAMPLES, l.id) &&
+                    Number(l.amount) === OLD_LEDGER_SAMPLES[l.id];
+        return !isOld;
+      });
+      s.mig.ledgerCleared = true;
+    }
     return s;
   }
 
@@ -754,10 +876,14 @@
     if(raw){
       try{
         var o = JSON.parse(raw);
-        if(o && typeof o === 'object') return normalize(o);
+        if(o && typeof o === 'object'){
+          var restored = migrate(normalize(o));
+          try{ storage.setItem(KEY, JSON.stringify(restored)); }catch(e){}
+          return restored;
+        }
       }catch(e){}
     }
-    var s = normalize(seedState());
+    var s = normalize(migrate(seedState()));
     try{ storage.setItem(KEY, JSON.stringify(s)); }catch(e){}
     return s;
   })();
@@ -775,6 +901,89 @@
     saveTimer = setTimeout(save, 120);
   }
   function touch(rec){ rec.u = nowStamp(); }
+
+  /*────────────────────────────── 커플 사진 ──────────────────────────────*/
+  var PHOTO_KEYS = { 1:'minimini-couple-photo-1', 2:'minimini-couple-photo-2' };
+  var photos = { 1:null, 2:null };
+  (function loadPhotos(){
+    [1,2].forEach(function(n){
+      try{ var v = storage.getItem(PHOTO_KEYS[n]); photos[n] = (v && v.indexOf('data:image/') === 0) ? v : null; }catch(e){ photos[n] = null; }
+    });
+  })();
+
+  function initialOf(name){
+    var t = String(name || '').trim();
+    return t ? Array.from(t)[0] : '♥';
+  }
+  function faceInner(n){
+    var name = n === 1 ? state.settings.name1 : state.settings.name2;
+    if(photos[n]) return '<img src="'+photos[n]+'" alt="'+esc(name)+' 사진">';
+    return '<span class="initial">'+esc(initialOf(name))+'</span><span class="plus" aria-hidden="true">+</span>';
+  }
+  function faceButton(n, extra){
+    var name = n === 1 ? state.settings.name1 : state.settings.name2;
+    return '<button type="button" class="face '+(extra||'')+'" data-act="pick-photo" data-who="'+n+'" '+
+           'aria-label="'+esc(name)+' 사진 '+(photos[n] ? '바꾸기' : '고르기')+'">'+faceInner(n)+'</button>';
+  }
+  function faceWrap(n){
+    var name = n === 1 ? state.settings.name1 : state.settings.name2;
+    return '<div class="face-wrap">'+faceButton(n)+'<span class="face-name">'+esc(name)+'</span></div>';
+  }
+
+  var photoTarget = 1;
+  function pickPhoto(n){
+    photoTarget = (n === 2) ? 2 : 1;
+    var f = $('#photo-file');
+    if(!f){ toast('이 브라우저에서는 사진을 고를 수 없어요'); return; }
+    try{ f.value = ''; }catch(e){}
+    if(typeof f.click === 'function') f.click();
+    else f.dispatchEvent(new MouseEvent('click', { bubbles:true }));
+  }
+
+  /* 정사각형 중앙 크롭 → 160×160 JPEG(quality .82) */
+  function cropSquare(file, cb){
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        try{
+          var S = 160;
+          var c = document.createElement('canvas');
+          c.width = S; c.height = S;
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#FFF6F0';
+          ctx.fillRect(0, 0, S, S);
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          var side = Math.min(w, h);
+          ctx.drawImage(img, (w - side) / 2, (h - side) / 2, side, side, 0, 0, S, S);
+          cb(c.toDataURL('image/jpeg', 0.82));
+        }catch(e){ cb(null); }
+      };
+      img.onerror = function(){ cb(null); };
+      img.src = reader.result;
+    };
+    reader.onerror = function(){ cb(null); };
+    reader.readAsDataURL(file);
+  }
+
+  function applyPhoto(n, dataUrl){
+    photos[n] = dataUrl;
+    try{
+      storage.setItem(PHOTO_KEYS[n], dataUrl);
+    }catch(e){
+      toast('사진 저장 공간이 부족해요. 다른 사진으로 해보세요.');
+    }
+    renderHeader();
+    if(ui.tab === 'settings') renderSettings();
+  }
+  function removePhoto(n){
+    photos[n] = null;
+    try{ storage.removeItem(PHOTO_KEYS[n]); }catch(e){}
+    renderHeader();
+    if(ui.tab === 'settings') renderSettings();
+    toast('사진을 뺐어요');
+  }
 
   /*────────────────────────────── UI 상태 ──────────────────────────────*/
   var now = new Date();
@@ -842,10 +1051,13 @@
   /*────────────────────────────── 헤더 ──────────────────────────────*/
   function renderHeader(){
     var s = state.settings;
-    $('#couple-line').innerHTML =
-      '<span class="nm">'+esc(s.name1)+'</span>'+
-      '<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.2l-1.5-1.3C5.3 15.4 2 12.3 2 8.6 2 5.5 4.4 3.1 7.5 3.1c1.7 0 3.4.8 4.5 2.1 1.1-1.3 2.7-2.1 4.5-2.1 3.1 0 5.5 2.4 5.5 5.5 0 3.7-3.3 6.8-8.5 11.3L12 21.2z"/></svg>'+
-      '<span class="nm">'+esc(s.name2)+'</span>';
+    var heartSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.2l-1.5-1.3C5.3 15.4 2 12.3 2 8.6 2 5.5 4.4 3.1 7.5 3.1c1.7 0 3.4.8 4.5 2.1 1.1-1.3 2.7-2.1 4.5-2.1 3.1 0 5.5 2.4 5.5 5.5 0 3.7-3.3 6.8-8.5 11.3L12 21.2z"/></svg>';
+
+    var faces = $('#faces');
+    if(faces){
+      faces.innerHTML = faceWrap(1) + '<span class="face-heart" aria-hidden="true">' + heartSvg + '</span>' + faceWrap(2);
+      faces.classList.toggle('has-both', !!(photos[1] && photos[2]));
+    }
 
     var a = annivInfo();
     var ddayTxt = a.days >= 0 ? 'D+'+a.days : 'D'+a.days;
@@ -856,7 +1068,7 @@
     var rightTxt = a.isToday ? '바로 오늘!' : 'D-'+a.left;
     var card =
       '<div class="anniv-top"><span class="dot-gold"></span><span>다음 기념일 · '+esc(a.nextLabel)+'</span><b>'+rightTxt+'</b></div>'+
-      '<div class="anniv-bar"><i style="width:'+a.progress.toFixed(1)+'%"></i></div>'+
+      '<div class="anniv-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(a.progress)+'" aria-label="다음 기념일까지 진행률"><i style="width:'+a.progress.toFixed(1)+'%"></i></div>'+
       '<div class="anniv-bottom"><span>'+dateLong(a.nextDate)+' '+WEEK[parseISO(a.nextDate).getDay()]+'요일</span><span>'+a.days+'일째 함께</span></div>';
     $('#anniv-card').innerHTML = card;
   }
@@ -1062,7 +1274,7 @@
         '<span class="li-label">'+esc(l.label||'기록')+'</span>'+
         '<span class="li-amt'+(Number(l.amount)<0?' out':'')+'">'+(Number(l.amount)>0?'+':'')+money(l.amount)+'원</span>'+
       '</li>';
-    }).join('')+'</ul>' : '<p class="hint style-empty" style="margin-top:10px">아직 기록이 없어요. 데이트 비용을 가볍게 적어보세요.</p>';
+    }).join('')+'</ul>' : '<div class="ledger-empty"><div class="le-emoji">🤍</div><p>아직 <b>0원</b>이에요.<br>쓴 돈이나 채운 돈을 적으면 여기에 쌓여요.</p></div>';
 
     $('#view-planner').innerHTML =
       '<div class="page">'+
@@ -1098,7 +1310,10 @@
               '<div class="ledger-label">데이트통장</div>'+
               '<div class="ledger-bal'+(balance<0?' neg':'')+'">'+money(balance)+'<small>원</small></div>'+
             '</div>'+
-            '<div class="ledger-badge">이번 달 −'+money(spent)+'원</div>'+
+            '<div class="ledger-side">'+
+              '<div class="ledger-badge">'+(spent ? '이번 달 −'+money(spent)+'원' : '이번 달 0원')+'</div>'+
+              '<button type="button" class="ledger-reset" data-act="reset-ledger" aria-label="데이트통장 초기화">초기화</button>'+
+            '</div>'+
           '</div>'+
           '<div class="ledger-form">'+
             '<input class="lf-label" id="lf-label" maxlength="30" placeholder="사유 (예: 영화)" aria-label="지출 사유">'+
@@ -1171,7 +1386,17 @@
 
         '<div class="card">'+
           '<h2 class="card-title">우리 정보</h2>'+
-          '<p class="card-desc">만난 날을 기준으로 D-day와 다음 기념일을 계산해요.</p>'+
+          '<p class="card-desc">동그란 사진을 탭하면 아이폰 사진첩에서 얼굴 사진을 고를 수 있어요. 사진은 이 기기 안에만 저장돼요.</p>'+
+          '<div class="photo-edit">'+
+            '<div class="pe-col">'+faceButton(1)+'<span class="pe-name">'+esc(s.name1)+'</span>'+
+              '<div class="pe-btns"><button type="button" data-act="pick-photo" data-who="1">사진 변경</button><span class="sep"></span><button type="button" data-act="del-photo" data-who="1">삭제</button></div>'+
+            '</div>'+
+            '<div class="pe-col">'+faceButton(2)+'<span class="pe-name">'+esc(s.name2)+'</span>'+
+              '<div class="pe-btns"><button type="button" data-act="pick-photo" data-who="2">사진 변경</button><span class="sep"></span><button type="button" data-act="del-photo" data-who="2">삭제</button></div>'+
+            '</div>'+
+          '</div>'+
+          '<p class="photo-hint">얼굴이 가운데 오도록 정사각형으로 잘라서 작게 저장해요.</p>'+
+          '<div class="divider"></div>'+
           '<div class="set-row2">'+
             '<div class="set-field"><label for="set-n1">내 이름</label><input id="set-n1" maxlength="12" value="'+esc(s.name1)+'"></div>'+
             '<div class="set-field"><label for="set-n2">상대 이름</label><input id="set-n2" maxlength="12" value="'+esc(s.name2)+'"></div>'+
@@ -1654,6 +1879,15 @@
     toast(kind === 'in' ? money(amount)+'원을 채웠어요' : money(amount)+'원을 썼어요');
   }
 
+  function resetLedger(){
+    if(!state.ledger.length){ toast('데이트통장은 이미 비어 있어요'); return; }
+    if(!window.confirm('데이트통장 내역을 모두 지우고 0원으로 돌릴까요?\n되돌릴 수 없어요.')) return;
+    state.ledger = [];
+    save();
+    renderPlanner();
+    toast('데이트통장을 0원으로 비웠어요');
+  }
+
   function saveSettings(){
     var n1 = $('#set-n1').value.trim() || '승연';
     var n2 = $('#set-n2').value.trim() || '미니미니';
@@ -1744,6 +1978,10 @@
         break;
 
       case 'ledger': ledgerAdd(el.getAttribute('data-kind')); break;
+      case 'reset-ledger': resetLedger(); break;
+
+      case 'pick-photo': pickPhoto(Number(el.getAttribute('data-who'))); break;
+      case 'del-photo': removePhoto(Number(el.getAttribute('data-who')) === 2 ? 2 : 1); break;
 
       case 'add-wish': addWish(); break;
       case 'toggle-wish':
@@ -1821,6 +2059,25 @@
   $('#ev-budget').addEventListener('input', function(){
     this.value = this.value.replace(/[^0-9]/g,'');
   });
+
+  /* 사진 고르기 (아이폰 사진첩) */
+  (function(){
+    var input = $('#photo-file');
+    if(!input) return;
+    input.addEventListener('change', function(){
+      var file = input.files && input.files[0];
+      if(!file) return;
+      var n = (photoTarget === 2) ? 2 : 1;
+      var name = n === 1 ? state.settings.name1 : state.settings.name2;
+      if(file.type && file.type.indexOf('image/') !== 0){ toast('사진 파일을 골라주세요'); return; }
+      toast('사진을 넣는 중…');
+      cropSquare(file, function(dataUrl){
+        if(!dataUrl){ toast('사진을 읽지 못했어요. 다른 사진으로 해보세요.'); return; }
+        applyPhoto(n, dataUrl);
+        toast(name+' 사진을 넣었어요');
+      });
+    });
+  })();
 
   /* 달력 스와이프 */
   (function(){
