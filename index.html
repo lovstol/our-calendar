@@ -1587,7 +1587,7 @@
 
     // Calculate predicted next period days (+28 days from latest marked period start)
     var pDates = Object.keys(state.periodDays).filter(function(k){ return state.periodDays[k]; }).sort();
-    var nextInfo = '달력에서 날짜를 눌러 🌸 마법 · ❤️ 사랑나눈날을 표시해요';
+    var nextInfo = '날짜를 눌러 🌸 · ❤️ 를 표시해요';
     var predSet = {};
     if(pDates.length){
       // Find latest streak start
@@ -1604,7 +1604,7 @@
       var tParts = todayISO().split('-').map(Number);
       var todayD = new Date(tParts[0], tParts[1]-1, tParts[2]);
       var diff = Math.round((nd - todayD) / 86400000);
-      nextInfo = '다음 마법 예정일 <b>'+nextISO+'</b> ('+(diff===0?'D-Day':(diff>0?'D-'+diff:'D+'+Math.abs(diff)))+')';
+      nextInfo = '다음 예정일 <b>'+nextISO+'</b> ('+(diff===0?'D-Day':(diff>0?'D-'+diff:'D+'+Math.abs(diff)))+')';
       for(var k=0; k<5; k++){
         var pd = new Date(nd.getFullYear(), nd.getMonth(), nd.getDate()+k);
         predSet[pd.getFullYear()+'-'+String(pd.getMonth()+1).padStart(2,'0')+'-'+String(pd.getDate()).padStart(2,'0')] = true;
@@ -1631,22 +1631,22 @@
 
     return '<div class="card">'+
       '<div class="ledger-top" style="align-items:center;">'+
-        '<div><div class="ledger-label">🌸 마법데이 & ❤️ 사랑나눈날</div><div style="font-size:12px;margin-top:3px;color:var(--ink);">'+nextInfo+'</div></div>'+
+        '<div><div class="ledger-label">🌸 · ❤️</div><div style="font-size:12px;margin-top:3px;color:var(--ink);">'+nextInfo+'</div></div>'+
       '</div>'+
       '<div class="seg" style="margin-top:10px;">'+
-        '<button type="button" class="'+(mode==='period'?'on':'')+'" data-act="pd-mode" data-mode="period">🌸 마법 표시하기</button>'+
-        '<button type="button" class="'+(mode==='love'?'on':'')+'" data-act="pd-mode" data-mode="love">❤️ 사랑나눈날 표시</button>'+
+        '<button type="button" class="'+(mode==='period'?'on':'')+'" data-act="pd-mode" data-mode="period">🌸</button>'+
+        '<button type="button" class="'+(mode==='love'?'on':'')+'" data-act="pd-mode" data-mode="love">❤️</button>'+
       '</div>'+
       '<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;">'+
         '<button type="button" class="btn-ghost" data-act="pd-shift" data-delta="-1" style="padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;">‹</button>'+
-        '<strong style="font-size:14px;">'+py+'년 '+(pm+1)+'월 <span style="font-size:11px;color:var(--muted);font-weight:500;">(🌸'+pCount+'일 · ❤️'+loveCount+'일)</span></strong>'+
+        '<strong style="font-size:14px;">'+py+'년 '+(pm+1)+'월 <span style="font-size:11px;color:var(--muted);font-weight:500;">(🌸'+pCount+' · ❤️'+loveCount+')</span></strong>'+
         '<button type="button" class="btn-ghost" data-act="pd-shift" data-delta="1" style="padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;">›</button>'+
       '</div>'+
       '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:10px;color:var(--muted);margin-bottom:4px;">'+
         '<span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>'+
       '</div>'+
       '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;">'+cells+'</div>'+
-      '<div style="font-size:11px;color:var(--muted);margin-top:8px;text-align:center;">분홍 점선 칸은 다음 마법 예정일(28일 주기) · 날짜를 탭하면 켜지고 꺼져요</div>'+
+      '<div style="font-size:11px;color:var(--muted);margin-top:8px;text-align:center;">분홍 점선은 다음 예정일(28일 주기) · 날짜를 탭하면 켜지고 꺼져요</div>'+
     '</div>';
   }
 
