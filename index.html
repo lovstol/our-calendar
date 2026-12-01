@@ -1022,6 +1022,8 @@
     s.dates  = Array.isArray(s.dates) ? s.dates : [];
     s.workouts = Array.isArray(s.workouts) ? s.workouts : [];
     s.periods  = Array.isArray(s.periods) ? s.periods : [];
+    s.periodDays = (s.periodDays && typeof s.periodDays === 'object') ? s.periodDays : {};
+    s.loveDays   = (s.loveDays && typeof s.loveDays === 'object') ? s.loveDays : {};
     s.events = s.events.filter(function(e){ return e && e.id && e.date; });
     s.dates = s.dates.filter(function(x){ return x && x.id && x.date; }).map(function(x){
       return {
@@ -1541,9 +1543,11 @@
   function renderWorkoutCard(){
     var wkList = state.workouts.slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
     var totalMin = wkList.reduce(function(a,w){ return a + (Number(w.minutes)||0); }, 0);
+    var wkWho = ui.wkWho || 'me';
     var wkHtml = wkList.length ? wkList.slice(0,15).map(function(w){
+      var whoLabel = w.who === 'him' ? state.settings.name2 : (w.who === 'both' ? '함께' : state.settings.name1);
       return '<div class="ledger-row">'+
-        '<div style="min-width:0;flex:1;"><strong>'+esc(w.kind)+'</strong> <span style="font-size:11px;color:var(--muted);">'+esc(w.date)+' · '+esc(String(w.minutes||0))+'분'+(w.note?' · '+esc(w.note):'')+'</span></div>'+
+        '<div style="min-width:0;flex:1;"><span class="tag" style="background:rgba(16,185,129,0.12);color:#047857;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:700;margin-right:4px;">'+esc(whoLabel)+'</span><strong>'+esc(w.kind)+'</strong> <span style="font-size:11px;color:var(--muted);">'+esc(w.date)+' · '+esc(String(w.minutes||0))+'분'+(w.note?' · '+esc(w.note):'')+'</span></div>'+
         '<button type="button" class="x" data-act="del-workout" data-id="'+esc(w.id)+'" aria-label="삭제">✕</button>'+
       '</div>';
     }).join('') : '<div style="text-align:center;color:var(--muted);font-size:12px;padding:12px 0;">아직 운동 기록이 없어요. 오늘 운동부터 적어보세요!</div>';
@@ -1551,6 +1555,12 @@
     return '<div class="card">'+
       '<div class="ledger-top">'+
         '<div><div class="ledger-label">🏃‍♀️ 운동 기록</div><div class="ledger-bal" style="font-size:20px;">'+wkList.length+'회 <small>누적 '+totalMin+'분</small></div></div>'+
+      '</div>'+
+      '<div class="who-row" style="margin-top:8px;">'+
+        '<span class="lbl">누구 운동인가요</span>'+
+        '<button type="button" class="who'+(wkWho==='me'?' on':'')+'" data-act="wk-who" data-who="me">'+esc(state.settings.name1)+'</button>'+
+        '<button type="button" class="who'+(wkWho==='him'?' on':'')+'" data-act="wk-who" data-who="him">'+esc(state.settings.name2)+'</button>'+
+        '<button type="button" class="who'+(wkWho==='both'?' on':'')+'" data-act="wk-who" data-who="both">함께</button>'+
       '</div>'+
       '<div class="ledger-form" style="margin-top:8px;">'+
         '<input id="wk-kind" class="lf-label" maxlength="25" placeholder="운동 (예: 필라테스, 러닝)" aria-label="운동 종류">'+
@@ -1568,43 +1578,75 @@
   }
 
   function renderPeriodCard(){
-    var pdList = state.periods.slice().sort(function(a,b){ return (b.startDate||'').localeCompare(a.startDate||''); });
-    var nextInfo = '시작일을 기록하면 다음 예정일을 자동 계산해요';
-    if(pdList.length){
-      var last = pdList[0];
-      var cyc = Number(last.cycleDays) || 28;
-      var parts = String(last.startDate).split('-').map(Number);
-      var dt = new Date(parts[0], parts[1]-1, parts[2]);
-      dt.setDate(dt.getDate() + cyc);
-      var nextISO = dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+    var py = ui.pdYear || Number(todayISO().slice(0,4));
+    var pm = (ui.pdMonth != null) ? ui.pdMonth : (Number(todayISO().slice(5,7)) - 1);
+    var mode = ui.pdMode || 'period';
+    var firstDay = new Date(py, pm, 1).getDay();
+    var daysInMonth = new Date(py, pm + 1, 0).getDate();
+    var ym = py + '-' + String(pm + 1).padStart(2, '0');
+
+    // Calculate predicted next period days (+28 days from latest marked period start)
+    var pDates = Object.keys(state.periodDays).filter(function(k){ return state.periodDays[k]; }).sort();
+    var nextInfo = '달력에서 날짜를 눌러 🌸 마법 · ❤️ 사랑나눈날을 표시해요';
+    var predSet = {};
+    if(pDates.length){
+      // Find latest streak start
+      var latest = pDates[pDates.length - 1];
+      var cur = latest;
+      for(var idx = pDates.length - 2; idx >= 0; idx--){
+        var d1 = new Date(cur), d2 = new Date(pDates[idx]);
+        if(Math.round((d1 - d2)/86400000) <= 2) cur = pDates[idx]; else break;
+      }
+      var ps = cur.split('-').map(Number);
+      var nd = new Date(ps[0], ps[1]-1, ps[2]);
+      nd.setDate(nd.getDate() + 28);
+      var nextISO = nd.getFullYear()+'-'+String(nd.getMonth()+1).padStart(2,'0')+'-'+String(nd.getDate()).padStart(2,'0');
       var tParts = todayISO().split('-').map(Number);
       var todayD = new Date(tParts[0], tParts[1]-1, tParts[2]);
-      var diff = Math.round((dt - todayD) / 86400000);
-      nextInfo = '다음 예정일 <b>'+nextISO+'</b> ('+(diff===0?'D-Day':(diff>0?'D-'+diff:'D+'+Math.abs(diff)))+')';
+      var diff = Math.round((nd - todayD) / 86400000);
+      nextInfo = '다음 마법 예정일 <b>'+nextISO+'</b> ('+(diff===0?'D-Day':(diff>0?'D-'+diff:'D+'+Math.abs(diff)))+')';
+      for(var k=0; k<5; k++){
+        var pd = new Date(nd.getFullYear(), nd.getMonth(), nd.getDate()+k);
+        predSet[pd.getFullYear()+'-'+String(pd.getMonth()+1).padStart(2,'0')+'-'+String(pd.getDate()).padStart(2,'0')] = true;
+      }
     }
-    var pdHtml = pdList.length ? pdList.slice(0,12).map(function(p){
-      return '<div class="ledger-row">'+
-        '<div style="min-width:0;flex:1;"><strong>🌸 '+esc(p.startDate)+(p.endDate?' ~ '+esc(p.endDate):'')+'</strong> <span style="font-size:11px;color:var(--muted);">주기 '+esc(String(p.cycleDays||28))+'일'+(p.note?' · '+esc(p.note):'')+'</span></div>'+
-        '<button type="button" class="x" data-act="del-period" data-id="'+esc(p.id)+'" aria-label="삭제">✕</button>'+
-      '</div>';
-    }).join('') : '<div style="text-align:center;color:var(--muted);font-size:12px;padding:12px 0;">아직 마법데이 기록이 없어요.</div>';
+
+    var cells = '';
+    for(var i=0; i<firstDay; i++) cells += '<div></div>';
+    for(var d=1; d<=daysInMonth; d++){
+      var iso = ym + '-' + String(d).padStart(2, '0');
+      var isP = !!state.periodDays[iso];
+      var isL = !!state.loveDays[iso];
+      var isPred = !isP && !!predSet[iso];
+      var bg = isP ? 'background:#ffe4e6;border:1.5px solid #fb7185;' : (isPred ? 'background:#fff1f2;border:1px dashed #fda4af;' : 'background:#f8fafc;border:1px solid #eef2f6;');
+      var marks = (isP?'🌸':'') + (isL?'❤️':'');
+      cells += '<button type="button" data-act="toggle-pd-day" data-date="'+iso+'" style="'+bg+'border-radius:10px;padding:5px 2px;min-height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;">'+
+        '<span>'+d+'</span>'+
+        '<span style="font-size:11px;line-height:1.1;min-height:13px;">'+(marks||'&nbsp;')+'</span>'+
+      '</button>';
+    }
+
+    var loveCount = Object.keys(state.loveDays).filter(function(k){ return k.indexOf(ym)===0 && state.loveDays[k]; }).length;
+    var pCount = Object.keys(state.periodDays).filter(function(k){ return k.indexOf(ym)===0 && state.periodDays[k]; }).length;
 
     return '<div class="card">'+
-      '<div class="ledger-top">'+
-        '<div><div class="ledger-label">🌸 마법데이</div><div style="font-size:13px;margin-top:4px;color:var(--ink);">'+nextInfo+'</div></div>'+
+      '<div class="ledger-top" style="align-items:center;">'+
+        '<div><div class="ledger-label">🌸 마법데이 & ❤️ 사랑나눈날</div><div style="font-size:12px;margin-top:3px;color:var(--ink);">'+nextInfo+'</div></div>'+
       '</div>'+
-      '<div class="ledger-form" style="margin-top:8px;">'+
-        '<input id="pd-start" type="date" class="lf-label" value="'+todayISO()+'" aria-label="시작일">'+
-        '<input id="pd-cycle" class="lf-amt" inputmode="numeric" maxlength="2" value="28" placeholder="주기(28)" aria-label="평균 주기(일)">'+
+      '<div class="seg" style="margin-top:10px;">'+
+        '<button type="button" class="'+(mode==='period'?'on':'')+'" data-act="pd-mode" data-mode="period">🌸 마법 표시하기</button>'+
+        '<button type="button" class="'+(mode==='love'?'on':'')+'" data-act="pd-mode" data-mode="love">❤️ 사랑나눈날 표시</button>'+
       '</div>'+
-      '<div class="ledger-form" style="margin-top:6px;">'+
-        '<input id="pd-end" type="date" class="lf-amt" style="flex:1;" aria-label="종료일(선택)">'+
-        '<input id="pd-note" class="lf-label" maxlength="40" placeholder="컨디션 메모 (선택)" aria-label="컨디션 메모">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;">'+
+        '<button type="button" class="btn-ghost" data-act="pd-shift" data-delta="-1" style="padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;">‹</button>'+
+        '<strong style="font-size:14px;">'+py+'년 '+(pm+1)+'월 <span style="font-size:11px;color:var(--muted);font-weight:500;">(🌸'+pCount+'일 · ❤️'+loveCount+'일)</span></strong>'+
+        '<button type="button" class="btn-ghost" data-act="pd-shift" data-delta="1" style="padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;">›</button>'+
       '</div>'+
-      '<div class="lf-btns" style="margin-top:8px;">'+
-        '<button type="button" class="out" style="width:100%;" data-act="add-period">마법데이 기록하기</button>'+
+      '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:10px;color:var(--muted);margin-bottom:4px;">'+
+        '<span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>'+
       '</div>'+
-      '<div class="ledger-list" style="margin-top:10px;">'+pdHtml+'</div>'+
+      '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;">'+cells+'</div>'+
+      '<div style="font-size:11px;color:var(--muted);margin-top:8px;text-align:center;">분홍 점선 칸은 다음 마법 예정일(28일 주기) · 날짜를 탭하면 켜지고 꺼져요</div>'+
     '</div>';
   }
 
@@ -2743,11 +2785,16 @@
 
       case 'ledger': ledgerAdd(el.getAttribute('data-kind')); break;
       case 'reset-ledger': resetLedger(); break;
+      case 'wk-who':
+        ui.wkWho = el.getAttribute('data-who') || 'me';
+        renderPlanner();
+        break;
       case 'add-workout':
         var wkKind = ($('#wk-kind') && $('#wk-kind').value.trim()) || '';
         if(!wkKind){ toast('운동 종류를 적어주세요'); break; }
         state.workouts.push({
           id: uid(),
+          who: ui.wkWho || 'me',
           date: ($('#wk-date') && $('#wk-date').value) || todayISO(),
           kind: wkKind,
           minutes: Number(String($('#wk-min') ? $('#wk-min').value : '').replace(/[^0-9]/g,'')) || 30,
@@ -2761,21 +2808,28 @@
         state.workouts = state.workouts.filter(function(x){ return x.id !== wkid; });
         save(); renderPlanner();
         break;
-      case 'add-period':
-        var pdStart = ($('#pd-start') && $('#pd-start').value) || todayISO();
-        state.periods.push({
-          id: uid(),
-          startDate: pdStart,
-          endDate: ($('#pd-end') && $('#pd-end').value) || '',
-          cycleDays: Number(String($('#pd-cycle') ? $('#pd-cycle').value : '').replace(/[^0-9]/g,'')) || 28,
-          note: ($('#pd-note') && $('#pd-note').value.trim()) || '',
-          u: nowStamp()
-        });
-        save(); renderPlanner(); toast('마법데이 기록 완료 🌸');
+      case 'pd-mode':
+        ui.pdMode = el.getAttribute('data-mode') === 'love' ? 'love' : 'period';
+        renderPlanner();
         break;
-      case 'del-period':
-        var pdid = el.getAttribute('data-id');
-        state.periods = state.periods.filter(function(x){ return x.id !== pdid; });
+      case 'pd-shift':
+        var dlt = Number(el.getAttribute('data-delta')) || 0;
+        var cy = ui.pdYear || Number(todayISO().slice(0,4));
+        var cm = (ui.pdMonth != null) ? ui.pdMonth : (Number(todayISO().slice(5,7)) - 1);
+        var ndt = new Date(cy, cm + dlt, 1);
+        ui.pdYear = ndt.getFullYear(); ui.pdMonth = ndt.getMonth();
+        renderPlanner();
+        break;
+      case 'toggle-pd-day':
+        var pdIso = el.getAttribute('data-date');
+        var pmode = ui.pdMode || 'period';
+        if(pmode === 'love'){
+          state.loveDays[pdIso] = !state.loveDays[pdIso];
+          if(!state.loveDays[pdIso]) delete state.loveDays[pdIso];
+        } else {
+          state.periodDays[pdIso] = !state.periodDays[pdIso];
+          if(!state.periodDays[pdIso]) delete state.periodDays[pdIso];
+        }
         save(); renderPlanner();
         break;
 
