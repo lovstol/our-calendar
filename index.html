@@ -436,17 +436,17 @@
   .tabbar{
     position:fixed;bottom:0;left:50%;transform:translateX(-50%);
     width:100%;max-width:var(--app-w);
-    display:grid;grid-template-columns:repeat(4,1fr);
+    display:grid;grid-template-columns:repeat(5,1fr);
     background:rgba(255,252,249,.93);
     backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
     border-top:1px solid #F1E5DA;
     padding:7px 6px calc(7px + env(safe-area-inset-bottom));
     z-index:40;
   }
-  .tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0;color:#AC9C91}
-  .tab .ico{width:38px;height:25px;border-radius:9px;display:grid;place-items:center;transition:background .18s,color .18s}
-  .tab svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-  .tab span{font-size:10px;font-weight:700;letter-spacing:-0.01em}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0;min-width:0;color:#AC9C91}
+  .tab .ico{width:34px;height:25px;border-radius:9px;display:grid;place-items:center;transition:background .18s,color .18s}
+  .tab svg{width:18.5px;height:18.5px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .tab span{font-size:9.5px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap}
   .tab.on{color:var(--rose-deep)}
   .tab.on .ico{background:#FBEAE4}
   .tab.on span{font-weight:800}
@@ -554,6 +554,114 @@
   .empty{background:linear-gradient(180deg,#FFFCF9,#FFF7F1)}
   .tabbar{border-top:1px solid #F4E7DC}
 
+  /* ── 지난 데이트 기록 ───────────────────── */
+  .dt-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:11px}
+  .dt-sum-cell{
+    background:linear-gradient(180deg,#FFFDFB,var(--paper));border:1px solid rgba(255,255,255,.9);
+    border-radius:16px;padding:11px 6px 10px;text-align:center;box-shadow:var(--shadow-soft);min-width:0;
+  }
+  .dt-sum-cell .k{font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dt-sum-cell .v{font-size:16px;font-weight:800;color:#3E3530;letter-spacing:-0.035em;margin-top:3px;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
+  .dt-sum-cell .v small{font-size:10px;font-weight:700;color:#8C7B71;margin-left:1px;letter-spacing:0}
+  .dt-sum-cell.heart{background:linear-gradient(180deg,#FFF9F8,#FDF0EE);border-color:rgba(224,112,102,.16)}
+  .dt-sum-cell.heart .v{color:var(--rose-deep)}
+  .dt-filter{margin-bottom:11px}
+  .dt-filter button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .dt-mapcard{
+    position:relative;z-index:1;margin-bottom:12px;
+    background:var(--paper);border-radius:20px;overflow:hidden;
+    box-shadow:var(--shadow-soft);border:1px solid #F3E7DC;
+  }
+  .dt-map{height:188px;width:100%;background:linear-gradient(160deg,#F7EDE4,#FBF4EC)}
+  .dt-map-hint{
+    position:absolute;left:10px;bottom:8px;z-index:500;pointer-events:none;
+    font-size:9.5px;font-weight:700;color:#8A7365;background:rgba(255,252,249,.92);
+    border:1px solid #F1E3D7;border-radius:7px;padding:3px 7px;letter-spacing:0;
+  }
+  .dt-mapcard.loading .dt-map::after{
+    content:'지도를 불러오는 중…';position:absolute;inset:0;display:grid;place-items:center;
+    font-size:11.5px;font-weight:700;color:#B3A196;background:linear-gradient(160deg,#F7EDE4,#FBF4EC);
+  }
+  .dt-map-fallback{display:none;padding:15px 15px 14px}
+  .dt-mapcard.fallback .dt-map{display:none}
+  .dt-mapcard.fallback .dt-map-hint{display:none}
+  .dt-mapcard.fallback .dt-map-fallback{display:block}
+  .dt-map-fail b{display:block;font-size:13px;font-weight:800;color:#6E5B50;letter-spacing:-0.02em}
+  .dt-map-fail p{margin:5px 0 0;font-size:11px;color:#A8978B;font-weight:600;line-height:1.55}
+  .dt-fail-list{margin-top:9px;display:flex;flex-direction:column;gap:5px}
+  .dt-fail-row{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#7C6A5F;min-width:0}
+  .dt-fail-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dt-fail-row a{flex:none;font-size:10px;font-weight:800;color:#8A6F60;background:#F7EFE8;border-radius:7px;padding:4px 7px;text-decoration:none}
+  .dt-map-retry{margin-top:11px;width:100%;padding:10px;border-radius:11px;background:#F8EFE7;color:#8A6F60;font-size:12px;font-weight:800}
+  .dt-pin{display:block;width:24px;height:24px}
+  .dt-pin i{
+    display:block;width:22px;height:22px;border-radius:50% 50% 50% 2px;transform:rotate(-45deg);
+    background:linear-gradient(140deg,#F29B93,#D4645A);border:2px solid #fff;
+    box-shadow:0 3px 8px rgba(180,90,80,.35);
+  }
+  .dt-pin i b{display:block;transform:rotate(45deg);color:#fff;font-size:10px;line-height:18px;text-align:center;font-weight:800}
+  .leaflet-container{font-family:inherit;background:#F7EDE4}
+  .leaflet-popup-content-wrapper{border-radius:12px;box-shadow:0 6px 18px rgba(120,85,65,.18)}
+  .leaflet-popup-content{margin:9px 12px;font-size:11.5px;line-height:1.5;color:#5F4F45}
+  .leaflet-container .leaflet-control-attribution{font-size:8.5px;margin:0 3px 3px 0;background:rgba(255,252,249,.88);border-radius:6px;padding:1px 5px}
+
+  .dt-card{
+    background:linear-gradient(180deg,#FFFDFB,var(--paper));
+    border:1px solid rgba(255,255,255,.9);border-radius:20px;
+    padding:13px 14px 12px;box-shadow:var(--shadow-soft);margin-bottom:9px;
+  }
+  .dt-card-top{display:flex;align-items:flex-start;gap:10px}
+  .dt-when{flex:1;min-width:0}
+  .dt-when b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;line-height:1.3}
+  .dt-when span{display:block;font-size:10.5px;color:var(--muted);font-weight:700;margin-top:2px}
+  .dt-when span.dt-sample-tag{display:inline-block;font-size:9px;font-weight:800;color:#B08A78;background:#F8EFE8;border-radius:5px;padding:1.5px 5px;margin:4px 0 0 0;letter-spacing:0;line-height:1.4}
+  .dt-like{
+    flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    background:#F8F0E9;color:#CDB7A9;transition:background .18s,color .18s,transform .12s;
+  }
+  .dt-like svg{width:19px;height:19px;fill:currentColor}
+  .dt-like:active{transform:scale(.92)}
+  .dt-like.on{background:#FDE6E3;color:#E0524C}
+  .dt-like.on svg{filter:drop-shadow(0 2px 4px rgba(212,100,90,.35))}
+  @keyframes dtpop{0%{transform:scale(1)}32%{transform:scale(1.34)}64%{transform:scale(.92)}100%{transform:scale(1)}}
+  .dt-like.pop svg{animation:dtpop .5s cubic-bezier(.2,.9,.2,1)}
+  .dt-place{display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:#6E5B50;margin-top:9px;line-height:1.45;word-break:keep-all}
+  .dt-place em{font-style:normal;flex:none;font-size:11px}
+  .dt-what{font-size:12px;color:#7C6A5F;margin-top:4px;line-height:1.6;word-break:keep-all;white-space:pre-wrap}
+  .dt-foot{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .dt-budget{font-size:11.5px;font-weight:800;color:#4F7F60;background:#EDF4EE;border-radius:8px;padding:4px 8px;font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap}
+  .dt-lb{font-size:9.5px;font-weight:800;color:#9A8A5E;background:#FBF3DF;border-radius:6px;padding:3px 6px;letter-spacing:0;white-space:nowrap}
+  .dt-edit{font-size:10.5px;font-weight:800;color:#A08D82;background:#F7EFE8;border-radius:8px;padding:5px 8px;letter-spacing:0;white-space:nowrap}
+  .dt-links{margin-left:auto;display:flex;gap:5px;flex:none}
+  .dt-links a{font-size:10px;font-weight:800;text-decoration:none;letter-spacing:0;white-space:nowrap;border-radius:8px;padding:5px 7px}
+  .dt-links a.naver{color:#2C8557;background:#E9F4EE}
+  .dt-links a.kakao{color:#8A6A2E;background:#FBF2DC}
+  .dt-search-note{margin:8px 0 0;font-size:11px;color:#A8978B;font-weight:600;line-height:1.55}
+  .dt-found-item{
+    display:block;width:100%;text-align:left;background:#FBF6F1;border:1px solid #EFE2D6;
+    border-radius:11px;padding:9px 11px;margin-top:6px;min-width:0;
+  }
+  .dt-found-item b{display:block;font-size:12.5px;font-weight:800;color:#5F4F45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dt-found-item span{display:block;font-size:10.5px;color:#A8978B;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dt-pin-note{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;font-weight:700;color:#4F7F60;background:#EDF4EE;border-radius:9px;padding:7px 9px;line-height:1.4}
+  .dt-pin-note span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dt-pin-note button{flex:none;font-size:10.5px;font-weight:800;color:#B07A6C;letter-spacing:0}
+  .chk{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px;font-weight:700;color:#8A7365;line-height:1.4}
+  .chk input{
+    -webkit-appearance:none;appearance:none;flex:none;width:20px;height:20px;min-width:20px;max-width:20px;
+    margin:0;border-radius:7px;border:1.6px solid #DFCDC0;background:#fff;position:relative;
+  }
+  .chk input:checked{background:var(--rose);border-color:var(--rose)}
+  .chk input:checked::after{content:'✓';position:absolute;inset:0;color:#fff;font-size:12px;font-weight:800;line-height:17px;text-align:center}
+  .dt-like-row{display:flex;align-items:center;gap:10px;margin-top:4px}
+  .dt-like-big{
+    display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:13px;
+    font-size:12.5px;font-weight:800;background:#F8F0E9;color:#A98D7D;letter-spacing:-0.01em;
+  }
+  .dt-like-big svg{width:17px;height:17px;fill:currentColor}
+  .dt-like-big.on{background:#FDE6E3;color:#E0524C;box-shadow:0 3px 10px rgba(212,100,90,.18)}
+
   /* toast */
   #toast{
     position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));
@@ -629,6 +737,9 @@
     <!-- 플래너 -->
     <section class="view" id="view-planner" hidden></section>
 
+    <!-- 지난 데이트 기록 -->
+    <section class="view" id="view-dates" hidden></section>
+
     <!-- 위시 -->
     <section class="view" id="view-wish" hidden></section>
 
@@ -645,13 +756,17 @@
       <span class="ico"><svg viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4"/><path d="M8 9.1l1.9 1.9 3.2-3.4M8 16.1h8"/></svg></span>
       <span>플래너</span>
     </button>
+    <button class="tab" data-act="tab" data-tab="dates">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 21.3s7.1-6.2 7.1-11.4a7.1 7.1 0 1 0-14.2 0C4.9 15.1 12 21.3 12 21.3z"/><circle cx="12" cy="9.8" r="2.7"/></svg></span>
+      <span>데이트</span>
+    </button>
     <button class="tab" data-act="tab" data-tab="wish">
       <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 20.4s-7.3-4.5-9.1-8.8C1.4 8.2 3.5 5 6.8 5c2 0 3.4 1.1 4.3 2.4l.9 1.3.9-1.3C13.8 6.1 15.2 5 17.2 5c3.3 0 5.4 3.2 3.9 6.6-1.8 4.3-9.1 8.8-9.1 8.8z"/></svg></span>
       <span>위시</span>
     </button>
     <button class="tab" data-act="tab" data-tab="settings">
       <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 7.2h8.4M17.6 7.2H20M4 12h3.2M12.4 12H20M4 16.8h9.6M18.8 16.8H20"/><circle cx="15.2" cy="7.2" r="2.2"/><circle cx="9.6" cy="12" r="2.2"/><circle cx="16.4" cy="16.8" r="2.2"/></svg></span>
-      <span>설정·공유</span>
+      <span>설정</span>
     </button>
   </nav>
 </div>
@@ -706,6 +821,58 @@
       <button type="submit" class="btn btn-primary" id="ev-save">저장하기</button>
     </div>
     <button type="button" class="danger-link" id="ev-del" data-act="delete-event">이 일정 삭제</button>
+  </form>
+</section>
+
+<!-- 데이트 기록 시트 -->
+<div class="backdrop" id="date-backdrop" data-act="close-date-sheet"></div>
+<section class="sheet" id="date-sheet" role="dialog" aria-modal="true" aria-labelledby="date-sheet-title">
+  <div class="grabber"></div>
+  <div class="sheet-head">
+    <h2 id="date-sheet-title">데이트 기록</h2>
+    <button class="x" data-act="close-date-sheet" aria-label="닫기">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <form id="date-form" autocomplete="off">
+    <div class="field">
+      <label class="label" for="dt-date">언제였나요?</label>
+      <input type="date" id="dt-date">
+    </div>
+    <div class="field">
+      <label class="label" for="dt-place">장소</label>
+      <input id="dt-place" maxlength="60" placeholder="예: 전주 객리단길">
+      <div style="margin-top:7px">
+        <button type="button" class="btn btn-line" data-act="find-place">장소 찾기 (지도 핀)</button>
+      </div>
+      <div id="dt-found"></div>
+      <div id="dt-pin"></div>
+    </div>
+    <div class="field">
+      <label class="label" for="dt-what">한 일</label>
+      <textarea id="dt-what" rows="2" maxlength="200" placeholder="무엇을 했는지 적어보세요"></textarea>
+    </div>
+    <div class="field">
+      <label class="label" for="dt-budget">사용한 예산 (선택)</label>
+      <div class="budget-wrap">
+        <input id="dt-budget" inputmode="numeric" maxlength="9" placeholder="45000">
+        <span class="won">원</span>
+      </div>
+      <label class="chk"><input type="checkbox" id="dt-ledger">데이트통장 지출에도 함께 적기</label>
+    </div>
+    <div class="field">
+      <span class="label">좋았나요?</span>
+      <div class="dt-like-row">
+        <button type="button" class="dt-like-big" id="dt-like" data-act="toggle-draft-like" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.2l-1.5-1.3C5.3 15.4 2 12.3 2 8.6 2 5.5 4.4 3.1 7.5 3.1c1.7 0 3.4.8 4.5 2.1 1.1-1.3 2.7-2.1 4.5-2.1 3.1 0 5.5 2.4 5.5 5.5 0 3.7-3.3 6.8-8.5 11.3L12 21.2z"/></svg>
+          <span id="dt-like-text">좋았어요</span>
+        </button>
+      </div>
+    </div>
+    <div class="sheet-submit">
+      <button type="submit" class="btn btn-primary" id="dt-save">저장하기</button>
+    </div>
+    <button type="button" class="danger-link" id="dt-del" data-act="delete-date">이 기록 삭제</button>
   </form>
 </section>
 
@@ -832,6 +999,11 @@
         { id:'s-w2', text:'군산 바다 보러 가기', memo:'주말 하루 비우기', done:false, u:base, sample:true },
         { id:'s-w3', text:'네 아이와 첫 1박 2일', memo:'봄에 도전해보기', done:false, u:base, sample:true }
       ],
+      dates:[
+        { id:'s-d1', date:'2026-11-15', place:'전주 한옥마을', what:'골목 산책하고 따뜻한 차 한 잔', budget:'42000', like:true, lat:35.8156, lng:127.1523, u:base, sample:true },
+        { id:'s-d2', date:'2026-10-04', place:'군산 은파호수공원', what:'호수 한 바퀴 걷고 카페에서 오래 이야기', budget:'38000', like:true, lat:35.9676, lng:126.7235, u:base, sample:true },
+        { id:'s-d3', date:'2026-09-20', place:'전주 남부시장', what:'야시장에서 이것저것, 아이들 간식까지', budget:'25000', like:false, lat:35.8123, lng:127.1447, u:base, sample:true }
+      ],
       ledger:[]
     };
   }
@@ -847,7 +1019,23 @@
     s.todos  = Array.isArray(s.todos) ? s.todos : [];
     s.wishes = Array.isArray(s.wishes) ? s.wishes : [];
     s.ledger = Array.isArray(s.ledger) ? s.ledger : [];
+    s.dates  = Array.isArray(s.dates) ? s.dates : [];
     s.events = s.events.filter(function(e){ return e && e.id && e.date; });
+    s.dates = s.dates.filter(function(x){ return x && x.id && x.date; }).map(function(x){
+      return {
+        id:String(x.id),
+        date:String(x.date),
+        place:x.place || '',
+        what:x.what || '',
+        budget:String(x.budget == null ? '' : x.budget).replace(/[^0-9]/g,''),
+        like:!!x.like,
+        lat:(x.lat == null || x.lat === '' || isNaN(Number(x.lat))) ? null : Number(x.lat),
+        lng:(x.lng == null || x.lng === '' || isNaN(Number(x.lng))) ? null : Number(x.lng),
+        ledgerId:x.ledgerId || '',
+        u:x.u || 0,
+        sample:!!x.sample
+      };
+    });
     s.mig = (s.mig && typeof s.mig === 'object') ? s.mig : {};
     return s;
   }
@@ -993,6 +1181,7 @@
     m: now.getMonth(),
     sel: todayISO(),
     filter:'all',
+    dateFilter:'all',
     plannerScope:'today',
     todoWho:'both',
     editId:null,
@@ -1009,38 +1198,57 @@
   function cat(key){ return CATS[key] || CATS.date; }
 
   /*────────────────────────────── 기념일 계산 ─────────────────────────────*/
-  function milestoneLabel(n){
-    if(n % 365 === 0){
-      var y = n/365;
+  /* 만난 날 당일이 1일 (한국 커플 D-day 방식) */
+  function dayNumber(isoStr){
+    return diffDays(state.settings.start || DEFAULT_START, isoStr) + 1;
+  }
+  function milestoneList(){
+    var start = state.settings.start || DEFAULT_START;
+    var out = [], n, i, d;
+    for(n = 100; n <= 3600; n += 100){
+      d = parseISO(start);
+      d.setDate(d.getDate() + (n - 1));   /* 100일 = 만난 날 + 99일 */
+      out.push({ n:n, date:isoOf(d), label:n+'일' });
+    }
+    var s = parseISO(start);
+    for(i = 1; i <= 10; i++){
+      d = new Date(s.getFullYear()+i, s.getMonth(), s.getDate());
+      out.push({ n: diffDays(start, isoOf(d)) + 1, date:isoOf(d), label: i === 1 ? '1주년' : i+'주년' });
+    }
+    out.sort(function(a,b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+    return out;
+  }
+  function milestoneOn(isoStr){
+    var start = state.settings.start || DEFAULT_START;
+    var d = parseISO(start), t = parseISO(isoStr);
+    if(t.getMonth() === d.getMonth() && t.getDate() === d.getDate() && t.getFullYear() > d.getFullYear()){
+      var y = t.getFullYear() - d.getFullYear();
       return y === 1 ? '1주년' : y+'주년';
     }
-    return n+'일';
+    var n = dayNumber(isoStr);
+    return (n >= 100 && n % 100 === 0) ? n+'일' : '';
   }
   function annivInfo(){
     var start = state.settings.start || DEFAULT_START;
-    var d = diffDays(start, todayISO());
-    var list = [];
-    var n;
-    for(n = 100; n <= 3650; n += 100) list.push(n);
-    for(n = 365; n <= 3650; n += 365) if(list.indexOf(n) < 0) list.push(n);
-    list.sort(function(a,b){ return a-b; });
-    var prev = 0, next = null;
-    for(var i=0;i<list.length;i++){
-      if(list[i] <= d) prev = list[i];
-      else { next = list[i]; break; }
+    var today = todayISO();
+    var days = dayNumber(today);
+    var list = milestoneList();
+    var next = null, prev = null, i;
+    for(i=0;i<list.length;i++){
+      if(list[i].date >= today){ next = list[i]; prev = i > 0 ? list[i-1] : null; break; }
+      prev = list[i];
     }
-    if(next === null) next = list[list.length-1];
-    var nextDate = parseISO(start);
-    nextDate.setDate(nextDate.getDate()+next);
-    var left = next - d;
-    var span = next - prev;
-    var prog = span > 0 ? Math.min(100, Math.max(0, ((d-prev)/span)*100)) : 100;
+    if(!next) next = list[list.length-1];
+    var left = diffDays(today, next.date);
+    var span = prev ? diffDays(prev.date, next.date) : diffDays(start, next.date);
+    var done = prev ? diffDays(prev.date, today) : diffDays(start, today);
+    var prog = span > 0 ? Math.min(100, Math.max(0, (done/span)*100)) : 100;
     return {
-      days: d,
-      prev: prev,
-      next: next,
-      nextLabel: milestoneLabel(next),
-      nextDate: isoOf(nextDate),
+      days: days,
+      prev: prev ? prev.n : 0,
+      next: next.n,
+      nextLabel: next.label,
+      nextDate: next.date,
       left: left,
       progress: prog,
       isToday: left === 0,
@@ -1175,14 +1383,12 @@
     var hol = HOLIDAYS[isoStr];
     var evs = eventsOn(isoStr);
     var today = todayISO();
-    var diff = diffDays(state.settings.start, isoStr);
+    var dayNum = dayNumber(isoStr);
 
     var tags = '';
     if(hol) tags += '<span class="tag-hol">'+esc(hol)+'</span>';
-    var annivNow = annivInfo();
-    if(diff > 0 && diff === annivNow.next && annivNow.left === 0){
-      tags += '<span class="tag-anniv">'+esc(annivNow.nextLabel)+'</span>';
-    }
+    var ml = milestoneOn(isoStr);
+    if(ml) tags += '<span class="tag-anniv">'+esc(ml)+'</span>';
     if(isoStr === today && !tags) tags = '<span class="tag-anniv">오늘</span>';
 
     var list = '';
@@ -1211,9 +1417,9 @@
     }
 
     var sub = '';
-    if(diff > 0) sub = '함께한 지 '+diff+'일째';
-    else if(diff === 0) sub = '처음 만난 날';
-    else sub = '만난 날까지 '+Math.abs(diff)+'일';
+    if(dayNum > 1) sub = '함께한 지 '+dayNum+'일째';
+    else if(dayNum === 1) sub = '처음 만난 날 · 1일째';
+    else sub = '만난 날까지 '+Math.abs(1 - dayNum)+'일';
 
     $('#day-panel').innerHTML =
       '<div class="panel">'+
@@ -1373,6 +1579,445 @@
       '</div>';
   }
 
+  /*────────────────────────────── 지난 데이트 기록 ──────────────────────────────*/
+  var LEAFLET_CSS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+  var LEAFLET_JS  = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  var leaflet = { loading:false, failed:false, map:null, layer:null, waiters:[] };
+  var placeCandidates = [];
+  var dateDraft = { id:null, lat:null, lng:null, like:false };
+  var HOME_VIEW = [35.8242, 127.1480];   /* 전주 */
+
+  function dateRecs(){
+    return state.dates.slice().sort(function(a,b){
+      return String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id));
+    });
+  }
+  function dateSeg(r){
+    var n = dayNumber(r.date);
+    return n >= 1 ? 'D+'+n : 'D'+n;
+  }
+  function dateBudget(r){
+    var v = Number(String(r.budget == null ? '' : r.budget).replace(/[^0-9]/g,''));
+    return isNaN(v) ? 0 : v;
+  }
+  function hasCoord(r){
+    return r && r.lat != null && r.lng != null && !isNaN(Number(r.lat)) && !isNaN(Number(r.lng));
+  }
+  function mapLinks(r){
+    var q = String(r.place || '').trim();
+    var ll = hasCoord(r);
+    var naver = q ? ('https://map.naver.com/p/search/'+encodeURIComponent(q))
+                  : (ll ? ('https://map.naver.com/p?c='+r.lng+','+r.lat+',16') : '');
+    var kakao = ll ? ('https://map.kakao.com/link/map/'+encodeURIComponent(q || '데이트 장소')+','+r.lat+','+r.lng)
+                   : (q ? ('https://map.kakao.com/link/search/'+encodeURIComponent(q)) : '');
+    return { naver:naver, kakao:kakao };
+  }
+
+  /* Leaflet은 필요할 때만 불러온다 (실패하면 폴백) */
+  function ensureLeaflet(cb){
+    if(window.L && window.L.map){ if(cb) cb(true); return; }
+    if(leaflet.failed){ if(cb) cb(false); return; }
+    if(cb) leaflet.waiters.push(cb);
+    if(leaflet.loading) return;
+    leaflet.loading = true;
+    var settled = false;
+    function finish(ok){
+      if(settled) return;
+      settled = true;
+      leaflet.loading = false;
+      leaflet.failed = !ok;
+      var ws = leaflet.waiters.slice();
+      leaflet.waiters = [];
+      ws.forEach(function(f){ try{ f(ok); }catch(e){} });
+    }
+    var css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = LEAFLET_CSS;
+    document.head.appendChild(css);
+    var js = document.createElement('script');
+    js.src = LEAFLET_JS;
+    js.async = true;
+    js.onload = function(){ finish(!!(window.L && window.L.map)); };
+    js.onerror = function(){ finish(false); };
+    document.head.appendChild(js);
+    setTimeout(function(){ finish(!!(window.L && window.L.map)); }, 9000);
+  }
+
+  function heartIcon(){
+    return window.L.divIcon({
+      className:'dt-pin-wrap',
+      html:'<span class="dt-pin"><i><b>♥</b></i></span>',
+      iconSize:[24,26], iconAnchor:[11,24], popupAnchor:[0,-22]
+    });
+  }
+
+  function initDatesMap(){
+    var el = $('#dt-map');
+    var card = $('#dt-mapcard');
+    if(!el || !window.L || !window.L.map){ showMapFallback(); return; }
+    if(card){ card.classList.remove('fallback'); card.classList.remove('loading'); }
+    try{
+      if(leaflet.map){ try{ leaflet.map.remove(); }catch(e){} leaflet.map = null; leaflet.layer = null; }
+      var map = window.L.map(el, {
+        zoomControl:false, attributionControl:true, scrollWheelZoom:false,
+        doubleClickZoom:true, tap:false
+      }).setView(HOME_VIEW, 11);
+      leaflet.map = map;
+      if(map.attributionControl && map.attributionControl.setPrefix) map.attributionControl.setPrefix(false);
+      var tiles = window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom:19, minZoom:6, attribution:'&copy; OpenStreetMap'
+      });
+      tiles.on('tileerror', function(){
+        var hint = $('.dt-map-hint');
+        if(hint && hint.textContent.indexOf('못') < 0) hint.textContent = '지도 그림을 못 불러왔어요 · 핀은 그대로 보여요';
+      });
+      tiles.addTo(map);
+      leaflet.layer = window.L.layerGroup().addTo(map);
+      setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} }, 220);
+      refreshMarkers();
+    }catch(e){
+      showMapFallback();
+    }
+  }
+
+  function refreshMarkers(){
+    if(!leaflet.map || !leaflet.layer || !window.L) return;
+    leaflet.layer.clearLayers();
+    var pts = [];
+    var list = dateRecs().filter(function(r){ return ui.dateFilter === 'like' ? !!r.like : true; });
+    list.forEach(function(r){
+      if(!hasCoord(r)) return;
+      var lat = Number(r.lat), lng = Number(r.lng);
+      var pop = '<b>'+esc(dateLong(r.date))+' · '+esc(r.place || '데이트')+'</b>'+
+                (r.what ? '<br>'+esc(r.what) : '')+
+                (dateBudget(r) ? '<br>'+money(dateBudget(r))+'원' : '')+
+                (r.like ? '<br>❤️ 좋았어요' : '');
+      try{
+        window.L.marker([lat, lng], { icon: heartIcon(), title: r.place || '데이트' })
+          .bindPopup(pop)
+          .addTo(leaflet.layer);
+        pts.push([lat, lng]);
+      }catch(e){}
+    });
+    try{
+      if(pts.length === 1) leaflet.map.setView(pts[0], 15);
+      else if(pts.length > 1) leaflet.map.fitBounds(window.L.latLngBounds(pts).pad(0.22), { maxZoom:15 });
+      else leaflet.map.setView(HOME_VIEW, 11);
+    }catch(e){}
+  }
+
+  function showMapFallback(){
+    var card = $('#dt-mapcard');
+    var box = $('#dt-map-fallback');
+    if(!card || !box) return;
+    card.classList.add('fallback');
+    card.classList.remove('loading');
+    var withPlace = dateRecs().filter(function(r){ return String(r.place || '').trim(); }).slice(0, 6);
+    var rows = withPlace.map(function(r){
+      var l = mapLinks(r);
+      return '<div class="dt-fail-row"><span>'+esc(r.place)+'</span>'+
+        (l.naver ? '<a href="'+esc(l.naver)+'" target="_blank" rel="noopener noreferrer">네이버</a>' : '')+
+        (l.kakao ? '<a href="'+esc(l.kakao)+'" target="_blank" rel="noopener noreferrer">카카오</a>' : '')+
+      '</div>';
+    }).join('');
+    box.innerHTML =
+      '<div class="dt-map-fail"><b>지도를 불러오지 못했어요</b>'+
+        '<p>인터넷이 막혔거나 지도 서버에 닿지 못했어요. 기록은 그대로 남아 있고, 장소는 지도 앱으로 열 수 있어요.</p>'+
+        (rows ? '<div class="dt-fail-list">'+rows+'</div>' : '')+
+        '<button type="button" class="dt-map-retry" data-act="retry-map">지도 다시 불러오기</button>'+
+      '</div>';
+  }
+
+  function renderDates(){
+    var el = $('#view-dates');
+    if(!el) return;
+    el.innerHTML =
+      '<div class="page">'+
+        '<div class="page-head">'+
+          '<h1>우리의 데이트</h1>'+
+          '<p>다녀온 데이트를 남기면 지도에 하나씩 쌓여요</p>'+
+        '</div>'+
+        '<div class="dt-sum" id="dt-sum"></div>'+
+        '<div class="seg dt-filter" id="dt-filters"></div>'+
+        '<div class="dt-mapcard'+(leaflet.failed ? ' fallback' : '')+'" id="dt-mapcard">'+
+          '<div class="dt-map" id="dt-map" aria-label="지난 데이트 장소 지도"></div>'+
+          '<span class="dt-map-hint">핀을 누르면 그날 기록이 보여요</span>'+
+          '<div class="dt-map-fallback" id="dt-map-fallback"></div>'+
+        '</div>'+
+        '<button type="button" class="btn btn-primary" data-act="add-date" style="margin-bottom:12px">+ 데이트 기록 추가</button>'+
+        '<div id="dt-list"></div>'+
+        '<div class="foot">기록은 이 기기 안에만 저장돼요.<br>카드의 <b>네이버지도 · 카카오맵</b>으로 길을 바로 열 수 있어요.</div>'+
+      '</div>';
+    renderDateList();
+    if(ui.tab === 'dates'){
+      if(leaflet.failed) showMapFallback();
+      else ensureLeaflet(function(ok){ if(ok) initDatesMap(); else showMapFallback(); });
+    }
+  }
+
+  function renderDateSummary(){
+    var box = $('#dt-sum');
+    if(!box) return;
+    var all = state.dates;
+    var likes = all.filter(function(r){ return !!r.like; }).length;
+    var spent = all.reduce(function(a,r){ return a + dateBudget(r); }, 0);
+    box.innerHTML =
+      '<div class="dt-sum-cell"><div class="k">총 데이트</div><div class="v">'+all.length+'<small>회</small></div></div>'+
+      '<div class="dt-sum-cell heart"><div class="k">❤️ 좋았어요</div><div class="v">'+likes+'<small>번</small></div></div>'+
+      '<div class="dt-sum-cell"><div class="k">누적 예산</div><div class="v">'+money(spent)+'<small>원</small></div></div>';
+  }
+
+  function renderDateFilters(){
+    var box = $('#dt-filters');
+    if(!box) return;
+    var likes = state.dates.filter(function(r){ return !!r.like; }).length;
+    box.innerHTML =
+      '<button type="button" class="'+(ui.dateFilter === 'all' ? 'on' : '')+'" data-act="date-filter" data-filter="all">전체 '+state.dates.length+'</button>'+
+      '<button type="button" class="'+(ui.dateFilter === 'like' ? 'on' : '')+'" data-act="date-filter" data-filter="like">❤️ 좋았어요 '+likes+'</button>';
+  }
+
+  function dateCard(r){
+    var links = mapLinks(r);
+    var budget = dateBudget(r);
+    var d = parseISO(r.date);
+    var liked = !!r.like;
+    return '<article class="dt-card" data-id="'+esc(r.id)+'">'+
+      '<div class="dt-card-top">'+
+        '<div class="dt-when">'+
+          '<b>'+dateLong(r.date)+'</b>'+
+          '<span>'+WEEK[d.getDay()]+'요일 · '+esc(dateSeg(r))+(r.sample ? '<span class="dt-sample-tag">예시</span>' : '')+'</span>'+
+        '</div>'+
+        '<button type="button" class="dt-like'+(liked ? ' on' : '')+'" data-act="toggle-date-like" data-id="'+esc(r.id)+'" aria-pressed="'+(liked ? 'true' : 'false')+'" aria-label="'+(liked ? '좋아요 취소' : '좋았어요')+'">'+
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.2l-1.5-1.3C5.3 15.4 2 12.3 2 8.6 2 5.5 4.4 3.1 7.5 3.1c1.7 0 3.4.8 4.5 2.1 1.1-1.3 2.7-2.1 4.5-2.1 3.1 0 5.5 2.4 5.5 5.5 0 3.7-3.3 6.8-8.5 11.3L12 21.2z"/></svg>'+
+        '</button>'+
+      '</div>'+
+      (r.place ? '<div class="dt-place"><em aria-hidden="true">📍</em><span>'+esc(r.place)+'</span></div>' : '')+
+      (r.what ? '<div class="dt-what">'+esc(r.what)+'</div>' : '')+
+      '<div class="dt-foot">'+
+        (budget ? '<span class="dt-budget">'+money(budget)+'원</span>' : '')+
+        (budget && r.ledgerId ? '<span class="dt-lb">통장 반영</span>' : '')+
+        '<button type="button" class="dt-edit" data-act="edit-date" data-id="'+esc(r.id)+'">수정</button>'+
+        '<div class="dt-links">'+
+          (links.naver ? '<a class="naver" href="'+esc(links.naver)+'" target="_blank" rel="noopener noreferrer">네이버지도</a>' : '')+
+          (links.kakao ? '<a class="kakao" href="'+esc(links.kakao)+'" target="_blank" rel="noopener noreferrer">카카오맵</a>' : '')+
+        '</div>'+
+      '</div>'+
+    '</article>';
+  }
+
+  function renderDateList(){
+    renderDateSummary();
+    renderDateFilters();
+    var box = $('#dt-list');
+    if(!box) return;
+    var list = dateRecs().filter(function(r){ return ui.dateFilter === 'like' ? !!r.like : true; });
+    if(!list.length){
+      box.innerHTML = '<div class="empty" style="margin-top:0">'+
+        '<div class="empty-emoji">'+(ui.dateFilter === 'like' ? '🤍' : '📷')+'</div>'+
+        '<p>'+(ui.dateFilter === 'like' ? '아직 ❤️를 누른 데이트가 없어요.' : '아직 남긴 데이트가 없어요.')+'<br>'+
+          (ui.dateFilter === 'like' ? '마음에 들었던 날에 하트를 눌러보세요.' : '다녀온 데이트를 하나 적어볼까요?')+'</p>'+
+        (ui.dateFilter === 'like' ? '' : '<button type="button" class="mini-link" data-act="add-date">+ 데이트 기록 추가</button>')+
+      '</div>';
+    }else{
+      box.innerHTML = list.map(dateCard).join('');
+    }
+    refreshMarkers();
+  }
+
+  /*─ 데이트 기록 시트 ─*/
+  function openDateSheet(mode, id, presetDate){
+    var r = null;
+    if(mode === 'edit'){
+      r = state.dates.filter(function(x){ return x.id === id; })[0];
+      if(!r) return;
+      dateDraft = { id:r.id, lat:(hasCoord(r) ? Number(r.lat) : null), lng:(hasCoord(r) ? Number(r.lng) : null), like:!!r.like };
+    }else{
+      dateDraft = { id:null, lat:null, lng:null, like:false };
+    }
+    $('#date-sheet-title').textContent = mode === 'edit' ? '데이트 기록 수정' : '데이트 기록 추가';
+    $('#dt-date').value = r ? r.date : (presetDate || todayISO());
+    $('#dt-place').value = r ? (r.place || '') : '';
+    $('#dt-what').value = r ? (r.what || '') : '';
+    $('#dt-budget').value = r ? String(r.budget || '') : '';
+    $('#dt-ledger').checked = !!(r && r.ledgerId);
+    $('#dt-del').style.display = mode === 'edit' ? 'block' : 'none';
+    $('#dt-found').innerHTML = '';
+    placeCandidates = [];
+    paintDraftPin();
+    paintDraftLike();
+    $('#date-backdrop').classList.add('on');
+    $('#date-sheet').classList.add('on');
+    document.body.classList.add('locked');
+    setTimeout(function(){ try{ $('#dt-place').focus(); }catch(e){} }, 260);
+  }
+  function closeDateSheet(){
+    var b = $('#date-backdrop'), s = $('#date-sheet');
+    if(b) b.classList.remove('on');
+    if(s) s.classList.remove('on');
+    document.body.classList.remove('locked');
+  }
+  function paintDraftPin(){
+    var box = $('#dt-pin');
+    if(!box) return;
+    if(dateDraft.lat == null || dateDraft.lng == null){ box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="dt-pin-note">📍 <span>지도에 핀을 남겼어요 · '+Number(dateDraft.lat).toFixed(4)+', '+Number(dateDraft.lng).toFixed(4)+'</span>'+
+                    '<button type="button" data-act="clear-pin">빼기</button></div>';
+  }
+  function paintDraftLike(){
+    var b = $('#dt-like'), t = $('#dt-like-text');
+    if(!b) return;
+    b.classList.toggle('on', !!dateDraft.like);
+    b.setAttribute('aria-pressed', dateDraft.like ? 'true' : 'false');
+    if(t) t.textContent = dateDraft.like ? '좋았어요 ❤️' : '좋았어요';
+  }
+
+  function saveDate(ev){
+    if(ev && ev.preventDefault) ev.preventDefault();
+    var dateISO = $('#dt-date').value || todayISO();
+    var place = $('#dt-place').value.trim();
+    var what = $('#dt-what').value.trim();
+    var budgetStr = $('#dt-budget').value.replace(/[^0-9]/g,'');
+    if(!place && !what){ toast('장소나 한 일 중 하나는 적어주세요'); try{ $('#dt-place').focus(); }catch(e){} return; }
+
+    var existed = null;
+    if(dateDraft.id){
+      for(var i=0;i<state.dates.length;i++){ if(state.dates[i].id === dateDraft.id){ existed = state.dates[i]; break; } }
+    }
+    var rec = {
+      id: dateDraft.id || uid(),
+      date: dateISO,
+      place: place,
+      what: what,
+      budget: budgetStr,
+      like: !!dateDraft.like,
+      lat: (dateDraft.lat == null ? null : Number(dateDraft.lat)),
+      lng: (dateDraft.lng == null ? null : Number(dateDraft.lng)),
+      ledgerId: existed ? (existed.ledgerId || '') : '',
+      u: nowStamp(),
+      sample: existed ? !!existed.sample : false
+    };
+
+    /* 데이트통장 지출에도 함께 적기 */
+    var wantLedger = $('#dt-ledger').checked && Number(budgetStr) > 0;
+    var linked = rec.ledgerId ? state.ledger.filter(function(l){ return l.id === rec.ledgerId; })[0] : null;
+    if(wantLedger){
+      var lbl = '데이트 · '+(place || dateLong(dateISO));
+      if(linked){
+        linked.date = dateISO; linked.label = lbl; linked.amount = -Number(budgetStr); linked.u = nowStamp();
+      }else{
+        var lid = uid();
+        state.ledger.push({ id:lid, date:dateISO, label:lbl, amount:-Number(budgetStr), u:nowStamp(), sample:false });
+        rec.ledgerId = lid;
+      }
+    }else if(linked){
+      state.ledger = state.ledger.filter(function(l){ return l.id !== rec.ledgerId; });
+      rec.ledgerId = '';
+    }
+
+    if(existed){
+      for(var j=0;j<state.dates.length;j++){ if(state.dates[j].id === rec.id){ state.dates[j] = rec; break; } }
+    }else{
+      state.dates.push(rec);
+    }
+    save();
+    closeDateSheet();
+    renderDates();
+    toast(existed ? '데이트 기록을 고쳤어요' : '데이트를 남겼어요 · '+dateLong(dateISO));
+  }
+
+  function deleteDate(){
+    if(!dateDraft.id) return;
+    var rec = state.dates.filter(function(x){ return x.id === dateDraft.id; })[0];
+    if(!rec) return;
+    var msg = '이 데이트 기록을 지울까요?\n되돌릴 수 없어요.';
+    if(rec.ledgerId) msg = '이 데이트 기록과 데이트통장 지출 기록을 함께 지울까요?\n되돌릴 수 없어요.';
+    if(!window.confirm(msg)) return;
+    var id = rec.id, lid = rec.ledgerId;
+    state.dates = state.dates.filter(function(x){ return x.id !== id; });
+    if(lid) state.ledger = state.ledger.filter(function(l){ return l.id !== lid; });
+    save();
+    closeDateSheet();
+    renderDates();
+    toast('데이트 기록을 지웠어요');
+  }
+
+  function toggleDateLike(id){
+    var rec = null;
+    for(var i=0;i<state.dates.length;i++){ if(state.dates[i].id === id){ rec = state.dates[i]; break; } }
+    if(!rec) return;
+    rec.like = !rec.like;
+    rec.u = nowStamp();
+    save();
+    renderDateList();
+    if(rec.like){
+      var btn = document.querySelector('.dt-card[data-id="'+id+'"] .dt-like');
+      if(btn){ btn.classList.add('pop'); setTimeout(function(){ btn.classList.remove('pop'); }, 620); }
+      toast('❤️ 좋았던 데이트로 남겼어요');
+    }
+  }
+
+  /*─ 장소 찾기 (Nominatim) ─*/
+  function findPlaceOnMap(){
+    var box = $('#dt-found');
+    var q = ($('#dt-place') ? $('#dt-place').value : '').trim();
+    if(!box) return;
+    if(q.length < 2){ toast('장소 이름을 두 글자 이상 적어주세요'); return; }
+    box.innerHTML = '<p class="dt-search-note">장소를 찾는 중…</p>';
+    var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=ko&q='+encodeURIComponent(q);
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function(){ if(ctrl){ try{ ctrl.abort(); }catch(e){} } }, 10000);
+    fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function(r){
+      clearTimeout(timer);
+      if(!r.ok) throw new Error('http '+r.status);
+      return r.json();
+    }).then(function(list){
+      if(!Array.isArray(list) || !list.length){
+        box.innerHTML = '<p class="dt-search-note">이 이름으로는 못 찾았어요. 지역을 붙여보세요 (예: 전주 객리단길). 이름만 저장해도 되고, 아래 지도 앱에서 바로 확인할 수 있어요.</p>';
+          queryLinks(q);
+        box.appendChild(linksNode);
+        return;
+      }
+      placeCandidates = list;
+      box.innerHTML = '<p class="dt-search-note">이 중에서 고르면 지도에 핀이 남아요</p>' + list.map(function(it, i){
+        var nm = it.name || String(it.display_name || '').split(',')[0];
+        return '<button type="button" class="dt-found-item" data-act="pick-place" data-i="'+i+'">'+
+          '<b>'+esc(nm)+'</b><span>'+esc(it.display_name || '')+'</span></button>';
+      }).join('');
+    }).catch(function(){
+      clearTimeout(timer);
+      box.innerHTML = '<p class="dt-search-note">지도 검색을 못 했어요(오프라인일 수 있어요). 장소 이름만 적어도 저장되고, 아래 지도 앱에서 확인할 수 있어요.</p>';
+      queryLinks(q);
+      box.appendChild(linksNode);
+    });
+  }
+  var linksNode = null;
+  function queryLinks(q){
+    var l = mapLinks({ place:q });
+    linksNode = document.createElement('div');
+    linksNode.className = 'dt-links';
+    linksNode.style.marginLeft = '0';
+    linksNode.style.marginTop = '7px';
+    linksNode.innerHTML =
+      (l.naver ? '<a class="naver" href="'+esc(l.naver)+'" target="_blank" rel="noopener noreferrer">네이버지도에서 보기</a>' : '')+
+      (l.kakao ? '<a class="kakao" href="'+esc(l.kakao)+'" target="_blank" rel="noopener noreferrer">카카오맵에서 보기</a>' : '');
+  }
+  function pickPlace(i){
+    var it = placeCandidates[i];
+    if(!it) return;
+    var lat = Number(it.lat), lng = Number(it.lon);
+    if(isNaN(lat) || isNaN(lng)) return;
+    dateDraft.lat = lat; dateDraft.lng = lng;
+    var nm = it.name || String(it.display_name || '').split(',')[0];
+    if(nm) $('#dt-place').value = nm;
+    $('#dt-found').innerHTML = '';
+    paintDraftPin();
+    toast('장소를 지도에 핀으로 잡았어요');
+  }
+  function clearPin(){
+    dateDraft.lat = null; dateDraft.lng = null;
+    paintDraftPin();
+  }
+
   /*────────────────────────────── 설정 · 공유 ──────────────────────────────*/
   function renderSettings(){
     var s = state.settings;
@@ -1407,7 +2052,7 @@
 
         '<div class="card">'+
           '<h2 class="card-title">일정 공유하기</h2>'+
-          '<p class="card-desc">일정을 압축한 코드를 만들어요. 카카오톡으로 보내고 상대방이 「불러오기」에 붙여넣으면 그대로 합쳐져요. 같은 일정은 두 번 생기지 않아요.</p>'+
+          '<p class="card-desc">일정·할 일·데이트 기록을 압축한 코드를 만들어요. 카카오톡으로 보내고 상대방이 「불러오기」에 붙여넣으면 그대로 합쳐져요. 같은 기록은 두 번 생기지 않아요.</p>'+
           '<button type="button" class="btn btn-primary" data-act="share">일정 공유하기</button>'+
           '<div class="btn-pair">'+
             '<button type="button" class="btn btn-soft" data-act="share-copy">코드 복사</button>'+
@@ -1436,7 +2081,7 @@
           (!storageOK ? '<p class="hint" style="color:#C4837A">이 브라우저에서는 자동 저장이 막혀 있어요. 파일을 내려받은 뒤 사파리에서 열면 저장돼요.</p>' : '')+
         '</div>'+
 
-        '<div class="foot">승연 · 미니미니 <b>우리 달력</b><br>하단 탭에서 달력 · 플래너 · 위시를 오가세요.</div>'+
+        '<div class="foot">승연 · 미니미니 <b>우리 달력</b><br>하단 탭에서 달력 · 플래너 · 데이트 · 위시를 오가세요.</div>'+
       '</div>';
   }
 
@@ -1455,6 +2100,7 @@
     renderCalendar();
     renderDayPanel();
     renderPlanner();
+    renderDates();
     renderWish();
     renderSettings();
     renderTabs();
@@ -1464,6 +2110,7 @@
     renderHeader();
     if(ui.tab === 'calendar'){ renderFilters(); renderCalendar(); renderDayPanel(); }
     if(ui.tab === 'planner'){ renderPlanner(); }
+    if(ui.tab === 'dates'){ renderDates(); }
     if(ui.tab === 'wish'){ renderWish(); }
     if(ui.tab === 'settings'){ renderSettings(); }
     renderTabs();
@@ -1610,13 +2257,15 @@
       e: state.events.map(function(x){ return [x.id, x.date, x.time||'', x.cat, x.title, x.place||'', x.budget||'', x.memo||'', x.u||0]; }),
       t: state.todos.map(function(x){ return [x.id, x.text, x.who||'both', x.when||'today', x.done?1:0, x.u||0]; }),
       w: state.wishes.map(function(x){ return [x.id, x.text, x.memo||'', x.done?1:0, x.u||0]; }),
-      l: state.ledger.map(function(x){ return [x.id, x.date, x.label||'', x.amount||0, x.u||0]; })
+      l: state.ledger.map(function(x){ return [x.id, x.date, x.label||'', x.amount||0, x.u||0]; }),
+      dt: state.dates.map(function(x){ return [x.id, x.date, x.place||'', x.what||'', x.budget||'', x.like?1:0,
+                                                (x.lat==null?'':x.lat), (x.lng==null?'':x.lng), x.u||0, x.ledgerId||'']; })
     };
   }
 
   function unpack(data){
     if(!data || typeof data !== 'object') throw new Error('형식');
-    var out = { settings:null, events:[], todos:[], wishes:[], ledger:[] };
+    var out = { settings:null, events:[], todos:[], wishes:[], ledger:[], dates:[] };
     if(data.s && data.s.length === 3){
       out.settings = { name1:data.s[0], name2:data.s[1], start:data.s[2] };
     }else if(data.settings){
@@ -1654,7 +2303,18 @@
     }else if(Array.isArray(data.ledger)){
       out.ledger = data.ledger;
     }
-    if(!out.events.length && !out.todos.length && !out.wishes.length && !out.ledger.length) throw new Error('형식');
+    if(Array.isArray(data.dt)){
+      out.dates = data.dt.map(function(r){
+        if(!Array.isArray(r)) return r;
+        return { id:r[0], date:r[1], place:r[2]||'', what:r[3]||'', budget:r[4]||'', like:!!r[5],
+                 lat:(r[6]=== '' || r[6]==null ? null : Number(r[6])),
+                 lng:(r[7]=== '' || r[7]==null ? null : Number(r[7])),
+                 u:r[8]||0, ledgerId:r[9]||'' };
+      });
+    }else if(Array.isArray(data.dates)){
+      out.dates = data.dates;
+    }
+    if(!out.events.length && !out.todos.length && !out.wishes.length && !out.ledger.length && !out.dates.length) throw new Error('형식');
     return out;
   }
 
@@ -1736,7 +2396,7 @@
     if(!text.trim()){ toast('붙여넣은 코드가 없어요'); return; }
     parseCode(text).then(function(raw){
       var data = unpack(raw);
-      var a1=0,a2=0,a3=0,a4=0;
+      var a1=0,a2=0,a3=0,a4=0,a5=0;
 
       var m1 = mergeById(state.events, data.events, function(x){
         return { id:x.id, date:x.date, time:x.time||'', cat:(CATS[x.cat]?x.cat:'date'), title:x.title||'',
@@ -1759,9 +2419,18 @@
       });
       state.ledger = m4.list; a4 = m4.added + m4.updated;
 
+      var m5 = mergeById(state.dates, data.dates, function(x){
+        return { id:x.id, date:x.date || todayISO(), place:x.place || '', what:x.what || '',
+                 budget:String(x.budget == null ? '' : x.budget).replace(/[^0-9]/g,''), like:!!x.like,
+                 lat:(x.lat == null ? null : Number(x.lat)), lng:(x.lng == null ? null : Number(x.lng)),
+                 ledgerId:x.ledgerId || '', u:x.u || 0, sample:false };
+      });
+      state.dates = m5.list; a5 = m5.added + m5.updated;
+
       var settingsChanged = false;
       if(data.settings && data.settings.start && data.settings.start !== state.settings.start){
-        var empty = state.events.length === 0 && state.todos.length === 0 && state.wishes.length === 0 && state.ledger.length === 0;
+        var empty = state.events.length === 0 && state.todos.length === 0 && state.wishes.length === 0 &&
+                    state.ledger.length === 0 && state.dates.length === 0;
         if(empty){
           state.settings.start = data.settings.start;
           if(data.settings.name1) state.settings.name1 = data.settings.name1;
@@ -1773,7 +2442,7 @@
       save();
       ui.importOpen = false;
       renderActive();
-      toast('일정 '+a1+' · 할 일 '+a2+' · 위시 '+a3+' · 통장 '+a4+'건을 반영했어요');
+      toast('일정 '+a1+' · 할 일 '+a2+' · 위시 '+a3+' · 통장 '+a4+' · 데이트 '+a5+'건을 반영했어요');
       if(ui.tab !== 'calendar' || settingsChanged){ /* no-op */ }
     }).catch(function(err){
       toast(err && err.message === '공유 코드를 찾지 못했어요' ? '공유 코드를 찾지 못했어요' : '코드를 읽지 못했어요. 다시 확인해 주세요.');
@@ -1910,7 +2579,7 @@
     switch(act){
       case 'tab':
         ui.tab = el.getAttribute('data-tab');
-        var views = { calendar:'#view-calendar', planner:'#view-planner', wish:'#view-wish', settings:'#view-settings' };
+        var views = { calendar:'#view-calendar', planner:'#view-planner', dates:'#view-dates', wish:'#view-wish', settings:'#view-settings' };
         Object.keys(views).forEach(function(k){
           var node = $(views[k]);
           if(node) node.hidden = (k !== ui.tab);
@@ -1930,7 +2599,7 @@
         ui.tab = 'calendar';
         var vc = $('#view-calendar');
         if(vc) vc.hidden = false;
-        $('#view-planner').hidden = true; $('#view-wish').hidden = true; $('#view-settings').hidden = true;
+        $('#view-planner').hidden = true; $('#view-dates').hidden = true; $('#view-wish').hidden = true; $('#view-settings').hidden = true;
         renderActive();
         window.scrollTo({ top:0, behavior:'smooth' });
         break;
@@ -1946,6 +2615,27 @@
       case 'add-event': openSheet('add', null, el.getAttribute('data-date') || ui.sel); break;
       case 'edit-event': openSheet('edit', el.getAttribute('data-id'), null); break;
       case 'close-sheet': closeSheet(); break;
+
+      case 'add-date': openDateSheet('add', null, todayISO()); break;
+      case 'edit-date': openDateSheet('edit', el.getAttribute('data-id'), null); break;
+      case 'close-date-sheet': closeDateSheet(); break;
+      case 'toggle-date-like': toggleDateLike(el.getAttribute('data-id')); break;
+      case 'date-filter':
+        ui.dateFilter = el.getAttribute('data-filter') === 'like' ? 'like' : 'all';
+        renderDateList();
+        break;
+      case 'toggle-draft-like':
+        dateDraft.like = !dateDraft.like;
+        paintDraftLike();
+        break;
+      case 'find-place': findPlaceOnMap(); break;
+      case 'pick-place': pickPlace(Number(el.getAttribute('data-i'))); break;
+      case 'clear-pin': clearPin(); break;
+      case 'delete-date': deleteDate(); break;
+      case 'retry-map':
+        leaflet.failed = false;
+        renderDates();
+        break;
       case 'pick-cat':
         ui.newCat = el.getAttribute('data-cat');
         catChips();
@@ -2024,10 +2714,11 @@
 
       case 'export': downloadBackup(); break;
       case 'clear-samples':
-        if(!window.confirm('예시로 넣어둔 일정·할 일·위시·통장 기록을 지울까요?\n직접 적은 기록은 그대로 남아요.')) return;
+        if(!window.confirm('예시로 넣어둔 일정·할 일·위시·데이트·통장 기록을 지울까요?\n직접 적은 기록은 그대로 남아요.')) return;
         state.events = state.events.filter(function(x){ return !x.sample; });
         state.todos  = state.todos.filter(function(x){ return !x.sample; });
         state.wishes = state.wishes.filter(function(x){ return !x.sample; });
+        state.dates  = state.dates.filter(function(x){ return !x.sample; });
         state.ledger = state.ledger.filter(function(x){ return !x.sample; });
         save();
         renderActive();
@@ -2035,7 +2726,7 @@
         break;
       case 'reset':
         if(!window.confirm('이 기기의 우리 달력 기록을 모두 지울까요?\n되돌릴 수 없어요.')) return;
-        state = normalize({ settings: state.settings, events:[], todos:[], wishes:[], ledger:[] });
+        state = normalize({ settings: state.settings, events:[], todos:[], wishes:[], ledger:[], dates:[] });
         save();
         ui.shareCode = '';
         renderAll();
@@ -2058,6 +2749,15 @@
   $('#ev-form').addEventListener('submit', saveEvent);
   $('#ev-budget').addEventListener('input', function(){
     this.value = this.value.replace(/[^0-9]/g,'');
+  });
+
+  /* 데이트 기록 폼 */
+  $('#date-form').addEventListener('submit', saveDate);
+  $('#dt-budget').addEventListener('input', function(){
+    this.value = this.value.replace(/[^0-9]/g,'');
+  });
+  $('#dt-place').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); }
   });
 
   /* 사진 고르기 (아이폰 사진첩) */
@@ -2099,7 +2799,7 @@
   /* 초기 렌더 */
   renderAll();
 
-  var emptyViews = ['#view-planner','#view-wish','#view-settings'];
+  var emptyViews = ['#view-planner','#view-dates','#view-wish','#view-settings'];
   emptyViews.forEach(function(v){ var n = $(v); if(n) n.hidden = true; });
 
   /* 공유 코드 자동 감지 */
