@@ -1020,6 +1020,8 @@
     s.wishes = Array.isArray(s.wishes) ? s.wishes : [];
     s.ledger = Array.isArray(s.ledger) ? s.ledger : [];
     s.dates  = Array.isArray(s.dates) ? s.dates : [];
+    s.workouts = Array.isArray(s.workouts) ? s.workouts : [];
+    s.periods  = Array.isArray(s.periods) ? s.periods : [];
     s.events = s.events.filter(function(e){ return e && e.id && e.date; });
     s.dates = s.dates.filter(function(x){ return x && x.id && x.date; }).map(function(x){
       return {
@@ -1531,7 +1533,79 @@
           '</div>'+
           ledgerHtml+
         '</div>'+
+        renderWorkoutCard()+
+        renderPeriodCard()+
       '</div>';
+  }
+
+  function renderWorkoutCard(){
+    var wkList = state.workouts.slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
+    var totalMin = wkList.reduce(function(a,w){ return a + (Number(w.minutes)||0); }, 0);
+    var wkHtml = wkList.length ? wkList.slice(0,15).map(function(w){
+      return '<div class="ledger-row">'+
+        '<div style="min-width:0;flex:1;"><strong>'+esc(w.kind)+'</strong> <span style="font-size:11px;color:var(--muted);">'+esc(w.date)+' · '+esc(String(w.minutes||0))+'분'+(w.note?' · '+esc(w.note):'')+'</span></div>'+
+        '<button type="button" class="x" data-act="del-workout" data-id="'+esc(w.id)+'" aria-label="삭제">✕</button>'+
+      '</div>';
+    }).join('') : '<div style="text-align:center;color:var(--muted);font-size:12px;padding:12px 0;">아직 운동 기록이 없어요. 오늘 운동부터 적어보세요!</div>';
+
+    return '<div class="card">'+
+      '<div class="ledger-top">'+
+        '<div><div class="ledger-label">🏃‍♀️ 운동 기록</div><div class="ledger-bal" style="font-size:20px;">'+wkList.length+'회 <small>누적 '+totalMin+'분</small></div></div>'+
+      '</div>'+
+      '<div class="ledger-form" style="margin-top:8px;">'+
+        '<input id="wk-kind" class="lf-label" maxlength="25" placeholder="운동 (예: 필라테스, 러닝)" aria-label="운동 종류">'+
+        '<input id="wk-min" class="lf-amt" inputmode="numeric" maxlength="4" placeholder="분" aria-label="운동 시간(분)">'+
+      '</div>'+
+      '<div class="ledger-form" style="margin-top:6px;">'+
+        '<input id="wk-date" type="date" class="lf-amt" style="flex:1;" value="'+todayISO()+'" aria-label="운동 날짜">'+
+        '<input id="wk-note" class="lf-label" maxlength="40" placeholder="메모 (선택)" aria-label="운동 메모">'+
+      '</div>'+
+      '<div class="lf-btns" style="margin-top:8px;">'+
+        '<button type="button" class="in" style="width:100%;" data-act="add-workout">운동 기록하기</button>'+
+      '</div>'+
+      '<div class="ledger-list" style="margin-top:10px;">'+wkHtml+'</div>'+
+    '</div>';
+  }
+
+  function renderPeriodCard(){
+    var pdList = state.periods.slice().sort(function(a,b){ return (b.startDate||'').localeCompare(a.startDate||''); });
+    var nextInfo = '시작일을 기록하면 다음 예정일을 자동 계산해요';
+    if(pdList.length){
+      var last = pdList[0];
+      var cyc = Number(last.cycleDays) || 28;
+      var parts = String(last.startDate).split('-').map(Number);
+      var dt = new Date(parts[0], parts[1]-1, parts[2]);
+      dt.setDate(dt.getDate() + cyc);
+      var nextISO = dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+      var tParts = todayISO().split('-').map(Number);
+      var todayD = new Date(tParts[0], tParts[1]-1, tParts[2]);
+      var diff = Math.round((dt - todayD) / 86400000);
+      nextInfo = '다음 예정일 <b>'+nextISO+'</b> ('+(diff===0?'D-Day':(diff>0?'D-'+diff:'D+'+Math.abs(diff)))+')';
+    }
+    var pdHtml = pdList.length ? pdList.slice(0,12).map(function(p){
+      return '<div class="ledger-row">'+
+        '<div style="min-width:0;flex:1;"><strong>🌸 '+esc(p.startDate)+(p.endDate?' ~ '+esc(p.endDate):'')+'</strong> <span style="font-size:11px;color:var(--muted);">주기 '+esc(String(p.cycleDays||28))+'일'+(p.note?' · '+esc(p.note):'')+'</span></div>'+
+        '<button type="button" class="x" data-act="del-period" data-id="'+esc(p.id)+'" aria-label="삭제">✕</button>'+
+      '</div>';
+    }).join('') : '<div style="text-align:center;color:var(--muted);font-size:12px;padding:12px 0;">아직 마법데이 기록이 없어요.</div>';
+
+    return '<div class="card">'+
+      '<div class="ledger-top">'+
+        '<div><div class="ledger-label">🌸 마법데이</div><div style="font-size:13px;margin-top:4px;color:var(--ink);">'+nextInfo+'</div></div>'+
+      '</div>'+
+      '<div class="ledger-form" style="margin-top:8px;">'+
+        '<input id="pd-start" type="date" class="lf-label" value="'+todayISO()+'" aria-label="시작일">'+
+        '<input id="pd-cycle" class="lf-amt" inputmode="numeric" maxlength="2" value="28" placeholder="주기(28)" aria-label="평균 주기(일)">'+
+      '</div>'+
+      '<div class="ledger-form" style="margin-top:6px;">'+
+        '<input id="pd-end" type="date" class="lf-amt" style="flex:1;" aria-label="종료일(선택)">'+
+        '<input id="pd-note" class="lf-label" maxlength="40" placeholder="컨디션 메모 (선택)" aria-label="컨디션 메모">'+
+      '</div>'+
+      '<div class="lf-btns" style="margin-top:8px;">'+
+        '<button type="button" class="out" style="width:100%;" data-act="add-period">마법데이 기록하기</button>'+
+      '</div>'+
+      '<div class="ledger-list" style="margin-top:10px;">'+pdHtml+'</div>'+
+    '</div>';
   }
 
   /*────────────────────────────── 위시 ──────────────────────────────*/
@@ -2669,6 +2743,41 @@
 
       case 'ledger': ledgerAdd(el.getAttribute('data-kind')); break;
       case 'reset-ledger': resetLedger(); break;
+      case 'add-workout':
+        var wkKind = ($('#wk-kind') && $('#wk-kind').value.trim()) || '';
+        if(!wkKind){ toast('운동 종류를 적어주세요'); break; }
+        state.workouts.push({
+          id: uid(),
+          date: ($('#wk-date') && $('#wk-date').value) || todayISO(),
+          kind: wkKind,
+          minutes: Number(String($('#wk-min') ? $('#wk-min').value : '').replace(/[^0-9]/g,'')) || 30,
+          note: ($('#wk-note') && $('#wk-note').value.trim()) || '',
+          u: nowStamp()
+        });
+        save(); renderPlanner(); toast('운동 기록 완료! 💪');
+        break;
+      case 'del-workout':
+        var wkid = el.getAttribute('data-id');
+        state.workouts = state.workouts.filter(function(x){ return x.id !== wkid; });
+        save(); renderPlanner();
+        break;
+      case 'add-period':
+        var pdStart = ($('#pd-start') && $('#pd-start').value) || todayISO();
+        state.periods.push({
+          id: uid(),
+          startDate: pdStart,
+          endDate: ($('#pd-end') && $('#pd-end').value) || '',
+          cycleDays: Number(String($('#pd-cycle') ? $('#pd-cycle').value : '').replace(/[^0-9]/g,'')) || 28,
+          note: ($('#pd-note') && $('#pd-note').value.trim()) || '',
+          u: nowStamp()
+        });
+        save(); renderPlanner(); toast('마법데이 기록 완료 🌸');
+        break;
+      case 'del-period':
+        var pdid = el.getAttribute('data-id');
+        state.periods = state.periods.filter(function(x){ return x.id !== pdid; });
+        save(); renderPlanner();
+        break;
 
       case 'pick-photo': pickPhoto(Number(el.getAttribute('data-who'))); break;
       case 'del-photo': removePhoto(Number(el.getAttribute('data-who')) === 2 ? 2 : 1); break;
