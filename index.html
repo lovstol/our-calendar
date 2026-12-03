@@ -1345,6 +1345,7 @@
         state.deleted = state.deleted || {};
         var t = Date.now();
         removed.forEach(function(x){ state.deleted[x] = Math.max(t, Number(syncLastIds[x]||0) + 1); });
+        syncPruneTomb();
         try{ storage.setItem(KEY, JSON.stringify(state)); }catch(e){}
       }
     }
@@ -1365,9 +1366,6 @@
   function syncPush(){
     if(!sync.key) return;
     if(sync.inflight){ sync.pending = true; return; }
-    sync.inflight = true;
-    sync.status = 'saving';
-    syncPaintBadge();
     var stamp = Date.now();
     if(stamp <= sync.lastPushAt) stamp = sync.lastPushAt + 1;
     var payloadObj, payloadStr, body;
@@ -1376,7 +1374,6 @@
       payloadStr = JSON.stringify(payloadObj);
       body = JSON.stringify({ version:SYNC_VERSION, updatedAt:stamp, deviceId:sync.deviceId, payload:payloadObj });
     }catch(e){
-      sync.inflight = false;
       syncFail('저장할 데이터를 만들지 못했어요');
       return;
     }
@@ -1386,6 +1383,9 @@
       syncPaintBadge();
       return;
     }
+    sync.inflight = true;
+    sync.status = 'saving';
+    syncPaintBadge();
     fetch(SYNC_API + encodeURIComponent(sync.key), {
       method:'POST',
       headers:{ 'Content-Type':'text/plain' },
