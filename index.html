@@ -1257,8 +1257,8 @@
   var sync = {
     key:'', deviceId:'', status:'off',       /* off | idle | saving | error */
     seen:'', lastPushAt:0, lastOkAt:0, lastAppliedAt:0,
-    inflight:false, fetching:false, pending:false,
-    timer:null, poller:null, lastError:''
+    inflight:false, fetching:false, pending:false, dirty:false, retry:0,
+    timer:null, poller:null, lastError:'', lastSentPayload:''
   };
   var syncApplying = false;
   var syncLastIds = null;
@@ -1350,6 +1350,7 @@
     }
     syncLastIds = cur;
     if(!sync.key) return;
+    sync.dirty = true;
     syncSchedule(300);
   }
 
@@ -1369,12 +1370,20 @@
     syncPaintBadge();
     var stamp = Date.now();
     if(stamp <= sync.lastPushAt) stamp = sync.lastPushAt + 1;
-    var body;
+    var payloadObj, payloadStr, body;
     try{
-      body = JSON.stringify({ version:SYNC_VERSION, updatedAt:stamp, deviceId:sync.deviceId, payload:syncPayload() });
+      payloadObj = syncPayload();
+      payloadStr = JSON.stringify(payloadObj);
+      body = JSON.stringify({ version:SYNC_VERSION, updatedAt:stamp, deviceId:sync.deviceId, payload:payloadObj });
     }catch(e){
       sync.inflight = false;
       syncFail('저장할 데이터를 만들지 못했어요');
+      return;
+    }
+    /* 바로 앞 전송과 내용이 같으면 한 번 더 쓰지 않는다(불필요한 요청 방지) */
+    if(payloadStr === sync.lastSentPayload && !sync.dirty){
+      sync.status = 'idle';
+      syncPaintBadge();
       return;
     }
     fetch(SYNC_API + encodeURIComponent(sync.key), {
@@ -1389,17 +1398,24 @@
       sync.inflight = false;
       var again = sync.pending;
       sync.pending = false;
+      sync.dirty = false;
+      sync.retry = 0;
       sync.lastPushAt = stamp;
+      sync.lastSentPayload = payloadStr;
       sync.lastOkAt = Date.now();
       sync.seen = sync.deviceId + '|' + stamp;
       sync.lastError = '';
       sync.status = 'idle';
       try{ storage.setItem(SYNC_LS_SEEN, String(stamp)); }catch(e){}
       syncPaintBadge();
-      if(again) syncSchedule(0);   /* 올리는 동안 새로 저장된 것이 있으면 이어서 올린다 */
+      if(again) syncSchedule(400);   /* 올리는 동안 새로 저장된 것이 있으면 잠깐 뒤 이어서 올린다 */
     }).catch(function(err){
       sync.inflight = false;
       syncFail(err && err.message ? err.message : 'network');
+      /* 실패해도 기록은 기기에 남아 있다. 조금씩 간격을 늘려 다시 올린다. */
+      sync.retry = Math.min((sync.retry || 0) + 1, 6);
+      clearTimeout(sync.timer);
+      sync.timer = setTimeout(function(){ if(sync.dirty) syncPush(); }, 1500 * sync.retry);
     });
   }
 
@@ -1415,6 +1431,7 @@
         sync.fetching = false;
         sync.lastOkAt = Date.now();
         sync.lastError = '';
+        if(sync.dirty && !sync.inflight) syncSchedule(60);   /* 못 올린 변경이 있으면 이어서 올린다 */
         var obj = null;
         try{ obj = (text && text.trim()) ? JSON.parse(text) : null; }catch(e){ obj = null; }
 
@@ -1738,6 +1755,7 @@
     sync.seen = '';
     sync.lastPushAt = 0;
     sync.lastOkAt = 0;
+    sync.lastSentPayload = '';   /* 새 방에는 같은 내용이라도 한 번은 올린다 */
     sync.status = 'idle';
     syncLastIds = syncRecordIds(state);
     syncPaintBadge();
@@ -1747,7 +1765,6 @@
   function syncCreateRoom(){
     if(sync.key && !window.confirm('새 방을 만들면 이 기기는 지금 방에서 나와요.\n다른 사람과 이어져 있었다면 새 코드를 다시 보내야 해요. 계속할까요?')) return;
     syncSetKey('our-' + syncRand(6) + syncRand(6) + syncRand(6));
-    syncSchedule(0);
     syncRenderSheet();
     toast('새 동기화 방을 만들었어요');
   }
@@ -1788,6 +1805,7 @@
     clearTimeout(sync.timer);
     sync.status = 'off';
     sync.seen = sync.lastPushAt = 0;
+    sync.lastSentPayload = '';
     syncPaintBadge();
     syncRenderSheet();
     toast('동기화를 끊었어요');
@@ -1802,17 +1820,10 @@
     sync.key = urlKey || saved;
     if(urlKey){ try{ storage.setItem(SYNC_LS_KEY, urlKey); }catch(e){} }
 
-    if(!sync.key){
-      sync.status = 'off';
-      syncPaintBadge();
-      return;
-    }
-    sync.status = 'idle';
-    /* 이미 이 기기 시각을 봐 둔 방이면 그 값을 이어받는다 */
-    try{ sync.seen = ''; }catch(e){}
+    sync.status = sync.key ? 'idle' : 'off';
     syncPaintBadge();
-    syncPoll();
 
+    /* 방 코드가 없어도 폴링·이벤트를 걸어 둔다(나중에 코드를 넣으면 바로 동작) */
     if(sync.poller) clearInterval(sync.poller);
     sync.poller = setInterval(syncPoll, 8000);
     document.addEventListener('visibilitychange', function(){
@@ -1825,6 +1836,8 @@
     window.addEventListener('online', function(){ syncPaintBadge(); syncPoll(); });
     window.addEventListener('offline', function(){ syncPaintBadge(); });
     window.addEventListener('pagehide', function(){ if(sync.pending) syncPush(); });
+
+    if(sync.key) syncPoll();   /* 첫 확인: 비어 있으면 올리고, 있으면 합친다 */
   }
 
   /*────────────────────────────── UI 상태 ──────────────────────────────*/
