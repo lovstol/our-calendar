@@ -87,6 +87,45 @@
     background:rgba(255,255,255,.66);border:1px solid rgba(217,105,95,.16);
     padding:6px 11px;border-radius:999px;backdrop-filter:blur(6px);
   }
+  /* 실시간 동기화 배지 */
+  .sync-pill{
+    display:inline-flex;align-items:center;gap:3px;max-width:44vw;
+    font-size:10.5px;font-weight:700;color:#8E6A5B;letter-spacing:-0.01em;
+    background:rgba(255,255,255,.66);border:1px solid rgba(217,105,95,.16);
+    padding:5px 9px;border-radius:999px;backdrop-filter:blur(6px);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:all .18s ease;
+  }
+  .sync-pill.on{color:#4E7A5D;border-color:rgba(127,169,138,.42);background:rgba(238,247,240,.86)}
+  .sync-pill.warn{color:#A9702F;border-color:rgba(217,164,65,.45);background:rgba(251,241,220,.92)}
+  .sync-pill:active{transform:scale(.96)}
+  /* 동기화 시트 */
+  .sync-state{
+    display:flex;align-items:center;gap:8px;margin-top:12px;
+    background:#FBF6F1;border:1px solid #EFE2D6;border-radius:14px;padding:11px 13px;
+    font-size:12.5px;font-weight:700;color:#7E6A5E;line-height:1.4;
+  }
+  .sync-state b{font-weight:800;color:#5E4A40}
+  .sync-code{
+    display:flex;align-items:center;gap:8px;margin-top:8px;
+    background:#fff;border:1px dashed #E6D3C4;border-radius:13px;padding:10px 12px;
+  }
+  .sync-code code{
+    flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:12px;letter-spacing:.02em;color:#6E574B;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .sync-code button{
+    flex:none;font-size:11px;font-weight:800;color:var(--rose-deep);
+    background:#FDEDE8;border-radius:9px;padding:6px 9px;
+  }
+  .sync-note{font-size:11.5px;color:#9C8A7F;line-height:1.6;margin:9px 0 0}
+  .sync-note b{color:#7E6A5E;font-weight:700}
+  .sync-sep{height:1px;background:#F1E5DA;margin:16px 0}
+  .sync-actions{display:grid;gap:8px;margin-top:12px}
+  .sync-actions[hidden]{display:none!important}
+  .sync-actions .btn{width:100%}
+  .sync-mini{display:flex;gap:8px;margin-top:8px}
+  .sync-mini .btn{flex:1;font-size:12px;padding:11px 8px}
   /* 커플 얼굴 사진 */
   .faces{position:relative;display:flex;align-items:flex-start;justify-content:center;gap:0;margin-top:16px}
   .face-wrap{display:flex;flex-direction:column;align-items:center;gap:7px;width:82px;min-width:0}
@@ -681,6 +720,9 @@
     .dday{font-size:33px}
     .cell{height:43px}
     .cell .dnum{font-size:12.5px}
+    .brand{letter-spacing:.16em;font-size:9px;white-space:nowrap}
+    .sync-pill{font-size:9.5px;padding:4px 7px;max-width:40vw}
+    .pill-today{font-size:10.5px;padding:5px 8px}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.01ms !important;transition-duration:.01ms !important}
@@ -695,6 +737,7 @@
     <div class="hero-top">
       <span class="brand">Our Days <span class="brand-heart">♥</span></span>
       <div class="hero-top-right">
+        <button class="sync-pill" id="sync-pill" data-act="sync-open" aria-label="동기화 상태">☁️ 동기화 연결</button>
         <button class="pill-today" data-act="goto-today" aria-label="오늘로 이동">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>
           오늘
@@ -877,6 +920,19 @@
 </section>
 
 <div id="toast" role="status" aria-live="polite"></div>
+
+<!-- 실시간 동기화 시트 -->
+<div class="backdrop" id="sync-backdrop" data-act="sync-close"></div>
+<section class="sheet" id="sync-sheet" role="dialog" aria-modal="true" aria-labelledby="sync-title">
+  <div class="grabber"></div>
+  <div class="sheet-head">
+    <h2 id="sync-title">실시간 동기화</h2>
+    <button class="x" data-act="sync-close" aria-label="닫기">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div id="sync-body"></div>
+</section>
 <input type="file" id="photo-file" accept="image/*" aria-hidden="true" tabindex="-1" class="photo-file">
 
 <script>
@@ -1087,6 +1143,8 @@
     }catch(e){
       if(storageOK){ storageOK = false; toast('저장 공간이 부족해요. 이번 화면에서만 유지됩니다.'); }
     }
+    /* 실시간 동기화: 지워진 기록 표시 후 300ms 디바운스 업로드 */
+    if(typeof syncAfterSave === 'function') syncAfterSave();
   }
   function saveSoon(){
     clearTimeout(saveTimer);
@@ -1161,20 +1219,612 @@
 
   function applyPhoto(n, dataUrl){
     photos[n] = dataUrl;
+    state.photoU = state.photoU || {};
+    state.photoU[n] = nowStamp();
     try{
       storage.setItem(PHOTO_KEYS[n], dataUrl);
     }catch(e){
       toast('사진 저장 공간이 부족해요. 다른 사진으로 해보세요.');
     }
+    save();
     renderHeader();
     if(ui.tab === 'settings') renderSettings();
   }
   function removePhoto(n){
     photos[n] = null;
+    state.photoU = state.photoU || {};
+    state.photoU[n] = nowStamp();
     try{ storage.removeItem(PHOTO_KEYS[n]); }catch(e){}
+    save();
     renderHeader();
     if(ui.tab === 'settings') renderSettings();
     toast('사진을 뺐어요');
+  }
+
+  /*────────────────────── 실시간 동기화 (textdb.dev) ──────────────────────
+    공개 저장소이므로 방 코드(sync key)와 기록은 코드에 넣지 않는다.
+    방 코드는 URL(?sync=) 또는 이 기기의 localStorage('ourcal_sync_key')에서만 읽는다.
+    저장 형식: { version, updatedAt, deviceId, payload:{ <localStorage 키/값> } }
+  ────────────────────────────────────────────────────────────────────────*/
+  var SYNC_LS_KEY  = 'ourcal_sync_key';
+  var SYNC_LS_DEV  = 'ourcal_device_id';
+  var SYNC_LS_SEEN = 'ourcal_last_sync';
+  var SYNC_API     = 'https://textdb.dev/api/data/';
+  var SYNC_VERSION = 1;
+  var SYNC_LISTS   = ['events','todos','wishes','ledger','dates','workouts'];
+  var SYNC_APP_VER = 7;
+
+  var sync = {
+    key:'', deviceId:'', status:'off',       /* off | idle | saving | error */
+    seen:'', lastPushAt:0, lastOkAt:0, lastAppliedAt:0,
+    inflight:false, fetching:false, pending:false,
+    timer:null, poller:null, lastError:''
+  };
+  var syncApplying = false;
+  var syncLastIds = null;
+
+  function syncRand(n){
+    var chars = 'abcdefghijkmnpqrstuvwxyz23456789', s = '', i;
+    try{
+      var a = new Uint8Array(n);
+      var c = window.crypto || window.msCrypto;
+      c.getRandomValues(a);
+      for(i=0;i<n;i++) s += chars[a[i] % chars.length];
+    }catch(e){
+      for(i=0;i<n;i++) s += chars[Math.floor(Math.random()*chars.length)];
+    }
+    return s;
+  }
+
+  function syncDeviceId(){
+    var id = '';
+    try{ id = storage.getItem(SYNC_LS_DEV) || ''; }catch(e){}
+    if(!id){
+      id = 'dev-' + syncRand(8) + Date.now().toString(36);
+      try{ storage.setItem(SYNC_LS_DEV, id); }catch(e){}
+    }
+    return id;
+  }
+
+  /* ?sync=KEY / #sync=KEY 를 읽고 주소창에서는 지운다(v= 는 그대로 둔다) */
+  function syncUrlKey(){
+    var key = '';
+    try{
+      var u = new URL(location.href);
+      var q = u.searchParams.get('sync');
+      if(q) key = String(q).trim();
+      var h = u.hash || '';
+      var m = h.match(/[#&]sync=([^&]+)/);
+      if(!key && m) key = decodeURIComponent(m[1]);
+      if(q || m){
+        u.searchParams.delete('sync');
+        var rest = h.replace(/^#/, '').split('&').filter(function(p){ return p && p.indexOf('sync=') !== 0; }).join('&');
+        var clean = u.pathname + (u.search || '') + (rest ? '#'+rest : '');
+        try{ history.replaceState(null, '', clean); }catch(e){}
+      }
+    }catch(e){}
+    return key;
+  }
+
+  function syncPayload(){
+    var p = {};
+    try{ p[KEY] = JSON.stringify(state); }catch(e){}
+    [1,2].forEach(function(n){ if(photos[n]) p[PHOTO_KEYS[n]] = photos[n]; });
+    return p;
+  }
+
+  function syncRecordIds(s){
+    var m = {};
+    SYNC_LISTS.forEach(function(k){
+      (s[k] || []).forEach(function(r){ if(r && r.id) m[r.id] = r.u || 0; });
+    });
+    return m;
+  }
+
+  function syncPruneTomb(){
+    var m = state.deleted;
+    if(!m || typeof m !== 'object') return;
+    var ids = Object.keys(m);
+    if(ids.length <= 400) return;
+    ids.sort(function(a,b){ return Number(m[b]||0) - Number(m[a]||0); });
+    var keep = {};
+    ids.slice(0, 300).forEach(function(id){ keep[id] = m[id]; });
+    state.deleted = keep;
+  }
+
+  /* 기존 save()가 불릴 때마다: 지워진 기록 표시 → 300ms 뒤 업로드 */
+  function syncAfterSave(){
+    if(!sync || syncApplying) return;
+    var cur = syncRecordIds(state);
+    if(syncLastIds){
+      var removed = [], id;
+      for(id in syncLastIds){
+        if(Object.prototype.hasOwnProperty.call(syncLastIds, id) && !(id in cur)) removed.push(id);
+      }
+      if(removed.length){
+        state.deleted = state.deleted || {};
+        var t = Date.now();
+        removed.forEach(function(x){ state.deleted[x] = Math.max(t, Number(syncLastIds[x]||0) + 1); });
+        try{ storage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+      }
+    }
+    syncLastIds = cur;
+    if(!sync.key) return;
+    syncSchedule(300);
+  }
+
+  function syncSchedule(delay){
+    if(!sync.key) return;
+    clearTimeout(sync.timer);
+    sync.status = 'saving';
+    syncPaintBadge();
+    sync.timer = setTimeout(function(){ syncPush(); }, (typeof delay === 'number') ? delay : 300);
+  }
+
+  function syncPush(){
+    if(!sync.key) return;
+    if(sync.inflight){ sync.pending = true; return; }
+    sync.inflight = true;
+    sync.status = 'saving';
+    syncPaintBadge();
+    var stamp = Date.now();
+    if(stamp <= sync.lastPushAt) stamp = sync.lastPushAt + 1;
+    var body;
+    try{
+      body = JSON.stringify({ version:SYNC_VERSION, updatedAt:stamp, deviceId:sync.deviceId, payload:syncPayload() });
+    }catch(e){
+      sync.inflight = false;
+      syncFail('저장할 데이터를 만들지 못했어요');
+      return;
+    }
+    fetch(SYNC_API + encodeURIComponent(sync.key), {
+      method:'POST',
+      headers:{ 'Content-Type':'text/plain' },
+      body:body,
+      cache:'no-store'
+    }).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }).then(function(){
+      sync.inflight = false;
+      var again = sync.pending;
+      sync.pending = false;
+      sync.lastPushAt = stamp;
+      sync.lastOkAt = Date.now();
+      sync.seen = sync.deviceId + '|' + stamp;
+      sync.lastError = '';
+      sync.status = 'idle';
+      try{ storage.setItem(SYNC_LS_SEEN, String(stamp)); }catch(e){}
+      syncPaintBadge();
+      if(again) syncSchedule(0);   /* 올리는 동안 새로 저장된 것이 있으면 이어서 올린다 */
+    }).catch(function(err){
+      sync.inflight = false;
+      syncFail(err && err.message ? err.message : 'network');
+    });
+  }
+
+  function syncPoll(){
+    if(!sync.key || sync.fetching || document.hidden) return;
+    sync.fetching = true;
+    fetch(SYNC_API + encodeURIComponent(sync.key), { method:'GET', cache:'no-store' })
+      .then(function(r){
+        if(!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
+      .then(function(text){
+        sync.fetching = false;
+        sync.lastOkAt = Date.now();
+        sync.lastError = '';
+        var obj = null;
+        try{ obj = (text && text.trim()) ? JSON.parse(text) : null; }catch(e){ obj = null; }
+
+        /* 원격이 비어 있으면 이 기기의 기록을 올린다 */
+        if(!obj || typeof obj !== 'object' || !obj.payload || typeof obj.payload !== 'object'){
+          if(!sync.lastPushAt) syncPush();
+          else { sync.status = 'idle'; syncPaintBadge(); }
+          return;
+        }
+
+        var sig = String(obj.deviceId || '?') + '|' + String(obj.updatedAt || 0);
+        if(sig === sync.seen){ sync.status = 'idle'; syncPaintBadge(); return; }
+        if(obj.deviceId === sync.deviceId){ sync.seen = sig; sync.status = 'idle'; syncPaintBadge(); return; }
+
+        var res = syncApplyRemote(obj);
+        sync.seen = sig;
+        if(res){
+          sync.lastAppliedAt = Number(obj.updatedAt || 0);
+          sync.status = res.changed ? 'saving' : 'idle';
+          syncPaintBadge();
+          if(res.changed) syncSchedule(0);
+        }else{
+          sync.status = 'idle';
+          syncPaintBadge();
+        }
+      })
+      .catch(function(err){
+        sync.fetching = false;
+        syncFail(err && err.message ? err.message : 'network');
+      });
+  }
+
+  function syncFail(msg){
+    sync.lastError = msg || '';
+    sync.status = 'error';
+    syncPaintBadge();
+  }
+
+  /* 원격 저장본을 로컬과 합쳐 반영한다. changed=true 면 합친 결과를 다시 올린다. */
+  function syncApplyRemote(obj){
+    var payload = obj.payload || {};
+    var raw = payload[KEY];
+    if(typeof raw !== 'string' || !raw) return null;
+    var remoteState;
+    try{ remoteState = JSON.parse(raw); }catch(e){ return null; }
+    if(!remoteState || typeof remoteState !== 'object') return null;
+
+    var res = syncMerge(state, remoteState);
+    var merged = res.state;
+
+    /* 커플 사진: photoU(수정 시각)가 더 새로운 쪽 */
+    var lU = state.photoU || {}, rU = remoteState.photoU || {};
+    merged.photoU = merged.photoU || {};
+    var photoLocalWins = false;
+    [1,2].forEach(function(n){
+      var lu = Number(lU[n] || 0), ru = Number(rU[n] || 0);
+      var rv = payload[PHOTO_KEYS[n]];
+      var remoteHas = (typeof rv === 'string' && rv.indexOf('data:image/') === 0);
+      var localHas = !!photos[n];
+      var takeRemote;
+      if(ru > lu) takeRemote = true;
+      else if(lu > ru) takeRemote = false;
+      else if(remoteHas && !localHas) takeRemote = true;
+      else if(localHas && !remoteHas) takeRemote = false;
+      else if(remoteHas && localHas) takeRemote = (rv > photos[n]);   /* 둘 다 시각 정보가 없으면 같은 값으로 수렴 */
+      else takeRemote = false;
+
+      if(takeRemote){
+        photos[n] = remoteHas ? rv : null;
+        try{ if(remoteHas) storage.setItem(PHOTO_KEYS[n], rv); else storage.removeItem(PHOTO_KEYS[n]); }catch(e){}
+      }else if(localHas && !remoteHas){
+        photoLocalWins = true;
+      }
+      merged.photoU[n] = Math.max(lu, ru);
+    });
+
+    syncApplying = true;
+    try{
+      state = normalize(migrate(merged));
+      try{ storage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+      syncLastIds = syncRecordIds(state);
+    }finally{
+      syncApplying = false;
+    }
+    syncRefreshUI();
+    return { changed: !!(res.changed || photoLocalWins) };
+  }
+
+  /* 배열은 id 합집합(수정 시각이 새것 우선), 설정은 새것/비어 있지 않은 값 우선 */
+  function syncMerge(localS, remoteS){
+    var out;
+    try{ out = JSON.parse(JSON.stringify(localS)); }catch(e){ out = {}; }
+    var changed = 0;
+
+    /* 지워진 기록 표시 */
+    var tomb = {};
+    [localS.deleted, remoteS.deleted].forEach(function(m){
+      if(m && typeof m === 'object'){
+        Object.keys(m).forEach(function(id){
+          var v = Number(m[id] || 0);
+          if(v > (tomb[id] || 0)) tomb[id] = v;
+        });
+      }
+    });
+    out.deleted = tomb;
+
+    var remoteHasData = false;
+    SYNC_LISTS.forEach(function(k){ if((remoteS[k] || []).length) remoteHasData = true; });
+
+    SYNC_LISTS.forEach(function(k){
+      var l = Array.isArray(localS[k]) ? localS[k] : [];
+      var r = Array.isArray(remoteS[k]) ? remoteS[k] : [];
+      var map = {}, order = [], rids = {};
+      l.forEach(function(rec){
+        if(!rec || !rec.id || map[rec.id]) return;
+        map[rec.id] = rec; order.push(rec.id);
+      });
+      r.forEach(function(rec){
+        if(!rec || !rec.id) return;
+        rids[rec.id] = 1;
+        if(!map[rec.id]){ map[rec.id] = rec; order.push(rec.id); changed++; }
+        else if((rec.u || 0) > (map[rec.id].u || 0)){ map[rec.id] = rec; changed++; }
+      });
+      out[k] = order.map(function(id){ return map[id]; }).filter(function(rec){
+        if(!rec || !rec.id) return false;
+        /* 원격에 이미 기록이 있으면 예시(샘플)는 섞지 않는다 */
+        if(remoteHasData && rec.sample && !rids[rec.id]) return false;
+        var t = tomb[rec.id];
+        if(t && t > (rec.u || 0)) return false;
+        return true;
+      });
+      /* 원격에 없는 이 기기의 기록은 잃지 않고 다시 올려 상대에게도 보낸다 */
+      if(remoteHasData){
+        out[k].forEach(function(rec){ if(!rids[rec.id] && !rec.sample) changed++; });
+      }
+    });
+
+    /* 설정 */
+    var ls = (localS.settings && typeof localS.settings === 'object') ? localS.settings : {};
+    var rs = (remoteS.settings && typeof remoteS.settings === 'object') ? remoteS.settings : {};
+    var lu = Number(ls.u || 0), ru = Number(rs.u || 0);
+    var settings = {};
+    if(ru > lu){
+      Object.keys(rs).forEach(function(k){ settings[k] = rs[k]; });
+      changed++;
+    }else{
+      Object.keys(ls).forEach(function(k){ settings[k] = ls[k]; });
+      Object.keys(rs).forEach(function(k){
+        if(settings[k] == null || settings[k] === '') settings[k] = rs[k];
+      });
+    }
+    out.settings = settings;
+
+    /* 한 번만 실행하는 마이그레이션 표식 */
+    var mig = {};
+    [localS.mig, remoteS.mig].forEach(function(m){
+      if(m && typeof m === 'object') Object.keys(m).forEach(function(k){ if(m[k]) mig[k] = m[k]; });
+    });
+    out.mig = mig;
+
+    /* 주기·러브 데이 */
+    var dayU = {};
+    [localS.dayU, remoteS.dayU].forEach(function(m){
+      if(m && typeof m === 'object'){
+        Object.keys(m).forEach(function(k){ var v = Number(m[k] || 0); if(v > (dayU[k] || 0)) dayU[k] = v; });
+      }
+    });
+    out.dayU = dayU;
+    out.periodDays = syncMergeDayMap(localS.periodDays, remoteS.periodDays, localS.dayU, remoteS.dayU, 'p:');
+    out.loveDays   = syncMergeDayMap(localS.loveDays,   remoteS.loveDays,   localS.dayU, remoteS.dayU, 'l:');
+
+    /* 사진 수정 시각 */
+    var photoU = {};
+    [1,2].forEach(function(n){
+      photoU[n] = Math.max(Number((localS.photoU || {})[n] || 0), Number((remoteS.photoU || {})[n] || 0));
+    });
+    out.photoU = photoU;
+
+    return { state: out, changed: changed };
+  }
+
+  function syncMergeDayMap(localMap, remoteMap, localU, remoteU, prefix){
+    var out = {}, keys = {};
+    [localMap, remoteMap].forEach(function(m){
+      if(m && typeof m === 'object') Object.keys(m).forEach(function(k){ if(m[k]) keys[k] = 1; });
+    });
+    Object.keys(keys).forEach(function(k){
+      var lu = Number((localU || {})[prefix + k] || 0);
+      var ru = Number((remoteU || {})[prefix + k] || 0);
+      var lv = !!(localMap && localMap[k]);
+      var rv = !!(remoteMap && remoteMap[k]);
+      var keep;
+      if(ru > lu) keep = rv;
+      else if(lu > ru) keep = lv;
+      else keep = (lv || rv);
+      if(keep) out[k] = true;
+    });
+    return out;
+  }
+
+  /* 동기화로 바뀐 화면을 다시 그린다(입력 중인 칸은 값을 지킨다) */
+  function syncRefreshUI(){
+    var a = document.activeElement;
+    var id = (a && a.id) ? a.id : '';
+    var val = null, sel = null;
+    if(id && a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')){
+      val = a.value;
+      try{ sel = [a.selectionStart, a.selectionEnd]; }catch(e){}
+    }
+    try{
+      renderAll();
+      if(ui.tab !== 'calendar') renderActive();
+    }catch(e){}
+    if(id && val != null){
+      var b = document.getElementById(id);
+      if(b){
+        b.value = val;
+        try{ b.focus(); if(sel) b.setSelectionRange(sel[0], sel[1]); }catch(e){}
+      }
+    }
+  }
+
+  function syncStatusText(){
+    if(!sync.key) return '☁️ 동기화 연결';
+    if(!navigator.onLine) return '⚠️ 오프라인';
+    if(sync.status === 'saving') return '🔄 저장 중...';
+    if(sync.status === 'error') return '⚠️ 오프라인';
+    return '🟢 실시간 동기화 중';
+  }
+
+  function syncStateLineHtml(){
+    var bad = (!navigator.onLine || sync.status === 'error');
+    var icon = !sync.key ? '☁️' : (bad ? '⚠️' : (sync.status === 'saving' ? '🔄' : '🟢'));
+    var main = !sync.key ? '아직 연결하지 않았어요'
+             : (bad ? '연결이 잠시 끊겼어요'
+             : (sync.status === 'saving' ? '저장 중...' : '실시간 동기화 중'));
+    var sub;
+    if(!sync.key) sub = '두 사람이 같은 기록을 함께 봐요';
+    else if(sync.lastOkAt){
+      var d = new Date(sync.lastOkAt);
+      sub = '마지막 확인 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }else sub = '곧 기록을 맞춰요';
+    return '<span style="font-size:16px">' + icon + '</span>' +
+           '<span><b>' + main + '</b><br>' +
+           '<span style="font-weight:600;color:#9C8A7F;font-size:11.5px">' + esc(sub) + '</span></span>';
+  }
+
+  function syncPaintBadge(){
+    var b = $('#sync-pill');
+    if(b){
+      var txt = syncStatusText();
+      b.textContent = txt;
+      b.classList.toggle('on', !!sync.key);
+      b.classList.toggle('warn', !!sync.key && (!navigator.onLine || sync.status === 'error'));
+      b.setAttribute('aria-label', '동기화: ' + txt);
+    }
+    var line = $('#sync-state-line');
+    if(line) line.innerHTML = syncStateLineHtml();
+  }
+
+  function syncJoinBoxHtml(){
+    return '<div class="field" style="margin-top:0">' +
+             '<label class="label" for="sync-key-input">연결 코드 또는 받은 링크</label>' +
+             '<input id="sync-key-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="our-xxxxxxxx">' +
+           '</div>' +
+           '<button type="button" class="btn btn-soft2" data-act="sync-join">이 코드로 연결하기</button>';
+  }
+
+  function syncRenderSheet(){
+    var box = $('#sync-body');
+    if(!box) return;
+    var n2 = (state.settings && state.settings.name2) || '미니미니';
+    var html = '<div class="sync-state"><div id="sync-state-line" style="display:flex;align-items:center;gap:8px">' + syncStateLineHtml() + '</div></div>';
+
+    if(sync.key){
+      html += '<div class="sync-code"><code>' + esc(sync.key) + '</code>' +
+              '<button type="button" data-act="sync-copy-key">복사</button></div>';
+      html += '<p class="sync-note">이 코드를 아는 사람만 같은 기록을 볼 수 있어요. 코드는 이 기기에만 저장되고 앱 코드에는 들어가지 않아요.</p>';
+      html += '<div class="sync-actions">' +
+                '<button type="button" class="btn btn-primary" data-act="sync-copy-link">🔗 ' + esc(n2) + '에게 연결 링크 복사</button>' +
+              '</div>';
+      html += '<div class="sync-mini">' +
+                '<button type="button" class="btn btn-soft" data-act="sync-join-toggle">코드 직접 입력</button>' +
+                '<button type="button" class="btn btn-soft" data-act="sync-new">새 방 만들기</button>' +
+              '</div>';
+      html += '<div class="sync-actions" id="sync-join-box" hidden>' + syncJoinBoxHtml() + '</div>';
+      html += '<p class="sync-note">링크를 받은 사람이 그 링크로 앱을 열면 자동으로 연결돼요. 카카오톡에 붙여넣어 보내면 돼요.</p>';
+      html += '<div class="sync-sep"></div>';
+      html += '<button type="button" class="danger-link" data-act="sync-off" style="margin-top:0">이 기기에서 동기화 끊기</button>';
+    }else{
+      html += '<p class="sync-note">두 사람 폰에서 일정·할 일·데이트 기록·운동·주기·사진·통장 메모가 <b>자동으로</b> 맞춰져요.</p>';
+      html += '<div class="sync-actions">' +
+                '<button type="button" class="btn btn-primary" data-act="sync-new">새 방 만들기</button>' +
+              '</div>';
+      html += '<div class="sync-sep"></div>';
+      html += '<div class="sync-actions">' + syncJoinBoxHtml() + '</div>';
+    }
+    html += '<p class="sync-note" style="margin-top:14px">기록은 두 사람만 아는 방 코드로 <b>textdb.dev</b>에 오가요. 사진도 함께 맞춰져요.</p>';
+    box.innerHTML = html;
+  }
+
+  function syncSheetOpen(){
+    var s = $('#sync-sheet');
+    return !!(s && s.classList.contains('on'));
+  }
+  function syncOpenSheet(){
+    syncRenderSheet();
+    var b = $('#sync-backdrop'), s = $('#sync-sheet');
+    if(b) b.classList.add('on');
+    if(s) s.classList.add('on');
+  }
+  function syncCloseSheet(){
+    var b = $('#sync-backdrop'), s = $('#sync-sheet');
+    if(b) b.classList.remove('on');
+    if(s) s.classList.remove('on');
+  }
+
+  function syncSetKey(k){
+    sync.key = String(k||'').trim();
+    try{ storage.setItem(SYNC_LS_KEY, sync.key); }catch(e){}
+    sync.seen = '';
+    sync.lastPushAt = 0;
+    sync.lastOkAt = 0;
+    sync.status = 'idle';
+    syncLastIds = syncRecordIds(state);
+    syncPaintBadge();
+    syncPoll();          /* 비어 있는 방이면 이 기기 기록을 올리고, 아니면 합친다 */
+  }
+
+  function syncCreateRoom(){
+    if(sync.key && !window.confirm('새 방을 만들면 이 기기는 지금 방에서 나와요.\n다른 사람과 이어져 있었다면 새 코드를 다시 보내야 해요. 계속할까요?')) return;
+    syncSetKey('our-' + syncRand(6) + syncRand(6) + syncRand(6));
+    syncSchedule(0);
+    syncRenderSheet();
+    toast('새 동기화 방을 만들었어요');
+  }
+
+  function syncJoinFromInput(){
+    var el = $('#sync-key-input');
+    var v = el ? String(el.value || '').trim() : '';
+    if(!v){ toast('연결 코드를 붙여넣어 주세요'); return; }
+    var m = v.match(/[?&#]sync=([^&]+)/);
+    if(m) v = decodeURIComponent(m[1]);
+    if(!/^[A-Za-z0-9_-]{6,80}$/.test(v)){ toast('연결 코드가 올바르지 않아요'); return; }
+    if(sync.key && sync.key !== v && !window.confirm('지금 방에서 나와 이 코드의 방으로 연결할까요?')) return;
+    syncSetKey(v);
+    syncRenderSheet();
+    toast('연결했어요. 잠시 후 기록이 맞춰져요');
+  }
+
+  function syncCopyLink(){
+    if(!sync.key){ toast('먼저 방을 만들어 주세요'); return; }
+    var link = location.origin + location.pathname + '?v=' + SYNC_APP_VER + '&sync=' + encodeURIComponent(sync.key);
+    copyText(link).then(function(ok){
+      toast(ok ? '연결 링크를 복사했어요 · 상대에게 보내세요' : '링크를 길게 눌러 복사하세요');
+    });
+  }
+
+  function syncCopyKey(){
+    if(!sync.key){ toast('연결된 방이 없어요'); return; }
+    copyText(sync.key).then(function(ok){
+      toast(ok ? '방 코드를 복사했어요' : '아래 코드를 길게 눌러 복사하세요');
+    });
+  }
+
+  function syncDisconnect(){
+    if(!sync.key) return;
+    if(!window.confirm('이 기기에서 실시간 동기화를 끊을까요?\n기록은 이 기기에 그대로 남고, 다시 연결하면 맞춰져요.')) return;
+    sync.key = '';
+    try{ storage.removeItem(SYNC_LS_KEY); }catch(e){}
+    clearTimeout(sync.timer);
+    sync.status = 'off';
+    sync.seen = sync.lastPushAt = 0;
+    syncPaintBadge();
+    syncRenderSheet();
+    toast('동기화를 끊었어요');
+  }
+
+  function syncInit(){
+    sync.deviceId = syncDeviceId();
+    syncLastIds = syncRecordIds(state);
+    var urlKey = syncUrlKey();
+    var saved = '';
+    try{ saved = storage.getItem(SYNC_LS_KEY) || ''; }catch(e){}
+    sync.key = urlKey || saved;
+    if(urlKey){ try{ storage.setItem(SYNC_LS_KEY, urlKey); }catch(e){} }
+
+    if(!sync.key){
+      sync.status = 'off';
+      syncPaintBadge();
+      return;
+    }
+    sync.status = 'idle';
+    /* 이미 이 기기 시각을 봐 둔 방이면 그 값을 이어받는다 */
+    try{ sync.seen = ''; }catch(e){}
+    syncPaintBadge();
+    syncPoll();
+
+    if(sync.poller) clearInterval(sync.poller);
+    sync.poller = setInterval(syncPoll, 8000);
+    document.addEventListener('visibilitychange', function(){
+      if(!document.hidden){
+        if(sync.pending) syncPush();
+        syncPoll();
+      }
+    });
+    window.addEventListener('focus', function(){ syncPoll(); });
+    window.addEventListener('online', function(){ syncPaintBadge(); syncPoll(); });
+    window.addEventListener('offline', function(){ syncPaintBadge(); });
+    window.addEventListener('pagehide', function(){ if(sync.pending) syncPush(); });
   }
 
   /*────────────────────────────── UI 상태 ──────────────────────────────*/
@@ -2147,7 +2797,7 @@
 
         '<div class="card">'+
           '<h2 class="card-title">우리 정보</h2>'+
-          '<p class="card-desc">동그란 사진을 탭하면 아이폰 사진첩에서 얼굴 사진을 고를 수 있어요. 사진은 이 기기 안에만 저장돼요.</p>'+
+          '<p class="card-desc">동그란 사진을 탭하면 사진첩에서 얼굴 사진을 고를 수 있어요. 동기화를 켜면 사진도 둘만 볼 수 있게 함께 맞춰져요.</p>'+
           '<div class="photo-edit">'+
             '<div class="pe-col">'+faceButton(1)+'<span class="pe-name">'+esc(s.name1)+'</span>'+
               '<div class="pe-btns"><button type="button" data-act="pick-photo" data-who="1">사진 변경</button><span class="sep"></span><button type="button" data-act="del-photo" data-who="1">삭제</button></div>'+
@@ -2187,7 +2837,7 @@
 
         '<div class="card">'+
           '<h2 class="card-title">데이터</h2>'+
-          '<p class="card-desc">모든 기록은 이 기기 안에만 저장돼요. 서버로 보내지 않아요.</p>'+
+          '<p class="card-desc">기록은 이 기기에 저장되고, 실시간 동기화를 켜면 두 사람만 아는 방 코드로만 오가요.</p>'+
           '<div class="btn-pair">'+
             '<button type="button" class="btn btn-line" data-act="export">백업 파일 저장</button>'+
             '<button type="button" class="btn btn-line" data-act="clear-samples">예시 지우기</button>'+
@@ -2681,6 +3331,7 @@
     state.settings.name1 = n1;
     state.settings.name2 = n2;
     state.settings.start = st;
+    state.settings.u = nowStamp();
     save();
     renderAll();
     toast('저장했어요');
@@ -2823,6 +3474,7 @@
       case 'toggle-pd-day':
         var pdIso = el.getAttribute('data-date');
         var pmode = ui.pdMode || 'period';
+        state.dayU = state.dayU || {};
         if(pmode === 'love'){
           state.loveDays[pdIso] = !state.loveDays[pdIso];
           if(!state.loveDays[pdIso]) delete state.loveDays[pdIso];
@@ -2830,6 +3482,7 @@
           state.periodDays[pdIso] = !state.periodDays[pdIso];
           if(!state.periodDays[pdIso]) delete state.periodDays[pdIso];
         }
+        state.dayU[(pmode === 'love' ? 'l:' : 'p:') + pdIso] = nowStamp();
         save(); renderPlanner();
         break;
 
@@ -2851,6 +3504,22 @@
         break;
 
       case 'save-settings': saveSettings(); break;
+
+      case 'sync-open': syncOpenSheet(); break;
+      case 'sync-close': syncCloseSheet(); break;
+      case 'sync-new': syncCreateRoom(); break;
+      case 'sync-join': syncJoinFromInput(); break;
+      case 'sync-copy-link': syncCopyLink(); break;
+      case 'sync-copy-key': syncCopyKey(); break;
+      case 'sync-off': syncDisconnect(); break;
+      case 'sync-join-toggle':
+        var jb = $('#sync-join-box');
+        if(jb){
+          jb.hidden = !jb.hidden;
+          if(!jb.hidden){ var ki = $('#sync-key-input'); if(ki) setTimeout(function(){ ki.focus(); }, 60); }
+        }
+        break;
+
       case 'share': doShare(); break;
       case 'share-copy':
         if(!ui.shareCode){
@@ -2888,7 +3557,9 @@
         toast('예시를 지웠어요');
         break;
       case 'reset':
-        if(!window.confirm('이 기기의 우리 달력 기록을 모두 지울까요?\n되돌릴 수 없어요.')) return;
+        if(!window.confirm(sync.key
+          ? '모든 기록을 지울까요?\n함께 쓰는 방의 기록도 같이 지워져 두 사람 모두에게서 사라져요.\n되돌릴 수 없어요.'
+          : '이 기기의 우리 달력 기록을 모두 지울까요?\n되돌릴 수 없어요.')) return;
         state = normalize({ settings: state.settings, events:[], todos:[], wishes:[], ledger:[], dates:[] });
         save();
         ui.shareCode = '';
@@ -2961,6 +3632,7 @@
 
   /* 초기 렌더 */
   renderAll();
+  syncInit();
 
   var emptyViews = ['#view-planner','#view-dates','#view-wish','#view-settings'];
   emptyViews.forEach(function(v){ var n = $(v); if(n) n.hidden = true; });
